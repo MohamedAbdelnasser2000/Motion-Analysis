@@ -1,0 +1,83 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Platforms>x64</Platforms>
+
+    <!-- App Identity -->
+    <AssemblyName>SportMotionAnalysis</AssemblyName>
+    <RootNamespace>SportMotionAnalysis</RootNamespace>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Product>نظام تحليل الحركة الرياضية</Product>
+    <Company>كلية التربية الرياضية</Company>
+    <Copyright>© 2026</Copyright>
+    <NeutralLanguage>ar-SA</NeutralLanguage>
+
+    <!-- Publish Settings -->
+    <SelfContained>false</SelfContained>
+    <Optimize>true</Optimize>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+
+
+  <!-- Reference Data as Content (copied to output) -->
+  <ItemGroup>
+    <Content Include="ReferenceData\ReferenceAngles.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <!-- NuGet Packages -->
+  <ItemGroup>
+    <!-- Video Processing -->
+    <PackageReference Include="Microsoft.Extensions.Http" Version="9.0.0" />
+    <PackageReference Include="OpenCvSharp4.Extensions" Version="4.9.0.20240103" />
+    <PackageReference Include="OpenCvSharp4.Windows" Version="4.9.0.20240103" />
+
+    <!-- Charts -->
+    <PackageReference Include="ScottPlot.WinForms" Version="5.0.36" />
+
+    <!-- PDF Reports (Arabic RTL) -->
+    <PackageReference Include="QuestPDF" Version="2024.3.4" />
+
+    <!-- Database: SQLite + EF Core 9 -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="9.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+
+    <!-- Skeleton Renderer (SkiaSharp) -->
+    <PackageReference Include="SkiaSharp.Views.WindowsForms" Version="2.88.8" />
+
+    <!-- Math / Numerics / Signal Filtering -->
+    <PackageReference Include="MathNet.Numerics" Version="5.0.0" />
+
+    <!-- Structured Logging -->
+    <PackageReference Include="Serilog" Version="4.0.1" />
+    <PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.0.0" />
+
+    <!-- Input Validation -->
+    <PackageReference Include="FluentValidation" Version="11.9.2" />
+
+    <!-- Excel Export -->
+    <PackageReference Include="ClosedXML" Version="0.102.3" />
+    <PackageReference Include="System.Drawing.Common" Version="9.0.0" />
+
+    <!-- HTTP Client + JSON Serialization -->
+    <PackageReference Include="System.Net.Http.Json" Version="9.0.0" />
+    <PackageReference Include="System.Text.Json" Version="9.0.0" />
+
+    <!-- Security / Authentication -->
+    <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,20 @@
+# Python Server — Sport Motion Analysis
+# اختبر على Python 3.11
+
+# Web Framework
+fastapi==0.115.0
+uvicorn[standard]==0.32.0
+
+# AI / Pose Detection
+mediapipe==0.10.14
+
+# Image Processing
+opencv-python-headless==4.10.0.84
+numpy==1.26.4
+Pillow==10.4.0
+
+# Validation
+pydantic==2.9.2
+
+# Logging
+loguru==0.7.2

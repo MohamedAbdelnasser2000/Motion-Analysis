@@ -1,0 +1,147 @@
+{
+  "version": "1.0",
+  "description": "النماذج المرجعية للزوايا المثالية للحركة الرياضية",
+  "joints": [
+    {
+      "id": "knee_left",
+      "nameAr": "ركبة يسار",
+      "nameEn": "Left Knee",
+      "minIdeal": 130,
+      "maxIdeal": 160,
+      "warningThreshold": 15,
+      "errorThreshold": 30,
+      "weight": 0.15,
+      "mediapipeLandmarks": [23, 25, 27]
+    },
+    {
+      "id": "knee_right",
+      "nameAr": "ركبة يمين",
+      "nameEn": "Right Knee",
+      "minIdeal": 130,
+      "maxIdeal": 160,
+      "warningThreshold": 15,
+      "errorThreshold": 30,
+      "weight": 0.15,
+      "mediapipeLandmarks": [24, 26, 28]
+    },
+    {
+      "id": "hip_left",
+      "nameAr": "ورك يسار",
+      "nameEn": "Left Hip",
+      "minIdeal": 160,
+      "maxIdeal": 180,
+      "warningThreshold": 15,
+      "errorThreshold": 30,
+      "weight": 0.10,
+      "mediapipeLandmarks": [11, 23, 25]
+    },
+    {
+      "id": "hip_right",
+      "nameAr": "ورك يمين",
+      "nameEn": "Right Hip",
+      "minIdeal": 160,
+      "maxIdeal": 180,
+      "warningThreshold": 15,
+      "errorThreshold": 30,
+      "weight": 0.10,
+      "mediapipeLandmarks": [12, 24, 26]
+    },
+    {
+      "id": "shoulder_left",
+      "nameAr": "كتف يسار",
+      "nameEn": "Left Shoulder",
+      "minIdeal": 160,
+      "maxIdeal": 180,
+      "warningThreshold": 15,
+      "errorThreshold": 30,
+      "weight": 0.10,
+      "mediapipeLandmarks": [13, 11, 23]
+    },
+    {
+      "id": "shoulder_right",
+      "nameAr": "كتف يمين",
+      "nameEn": "Right Shoulder",
+      "minIdeal": 160,
+      "maxIdeal": 180,
+      "warningThreshold": 15,
+      "errorThreshold": 30,
+      "weight": 0.10,
+      "mediapipeLandmarks": [14, 12, 24]
+    },
+    {
+      "id": "elbow_left",
+      "nameAr": "كوع يسار",
+      "nameEn": "Left Elbow",
+      "minIdeal": 140,
+      "maxIdeal": 170,
+      "warningThreshold": 15,
+      "errorThreshold": 30,
+      "weight": 0.10,
+      "mediapipeLandmarks": [11, 13, 15]
+    },
+    {
+      "id": "elbow_right",
+      "nameAr": "كوع يمين",
+      "nameEn": "Right Elbow",
+      "minIdeal": 140,
+      "maxIdeal": 170,
+      "warningThreshold": 15,
+      "errorThreshold": 30,
+      "weight": 0.10,
+      "mediapipeLandmarks": [12, 14, 16]
+    },
+    {
+      "id": "ankle_left",
+      "nameAr": "كاحل يسار",
+      "nameEn": "Left Ankle",
+      "minIdeal": 85,
+      "maxIdeal": 100,
+      "warningThreshold": 10,
+      "errorThreshold": 20,
+      "weight": 0.05,
+      "mediapipeLandmarks": [25, 27, 31]
+    },
+    {
+      "id": "ankle_right",
+      "nameAr": "كاحل يمين",
+      "nameEn": "Right Ankle",
+      "minIdeal": 85,
+      "maxIdeal": 100,
+      "warningThreshold": 10,
+      "errorThreshold": 20,
+      "weight": 0.05,
+      "mediapipeLandmarks": [26, 28, 32]
+    }
+  ],
+  "movements": [
+    {
+      "id": "squat",
+      "nameAr": "القرفصاء",
+      "nameEn": "Squat",
+      "sportType": "general",
+      "jointOverrides": {
+        "knee_left": { "minIdeal": 85, "maxIdeal": 100 },
+        "knee_right": { "minIdeal": 85, "maxIdeal": 100 },
+        "hip_left": { "minIdeal": 85, "maxIdeal": 110 },
+        "hip_right": { "minIdeal": 85, "maxIdeal": 110 }
+      }
+    },
+    {
+      "id": "running",
+      "nameAr": "الجري",
+      "nameEn": "Running",
+      "sportType": "athletics",
+      "jointOverrides": {}
+    },
+    {
+      "id": "throw",
+      "nameAr": "الرمي",
+      "nameEn": "Throw",
+      "sportType": "athletics",
+      "jointOverrides": {
+        "elbow_right": { "minIdeal": 90, "maxIdeal": 130 },
+        "shoulder_right": { "minIdeal": 100, "maxIdeal": 150 }
+      }
+    }
+  ]
+}

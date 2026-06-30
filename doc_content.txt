@@ -1,0 +1,1411 @@
+الخطة التنفيذية المثالية
+نظام تحليل الحركة الرياضية
+Sport Motion Analysis System — Comprehensive 2D
+Windows Forms + .NET 8 + C# Native + Python FastAPI Fallback
+الإصدار النهائي المتكامل
+تاريخ الإعداد: يونيو 2026
+المستهدف: طلاب وأساتذة التربية الرياضية
+المدة المقدرة: 45-60 يوم عمل
+المبرمج: مطور واحد (دوام كامل)
+أولاً: نظرة عامة شاملة
+1.1 وصف المشروع
+نظام Sport Motion Analysis هو تطبيق Desktop متكامل يعمل على Windows، مصمم خصيصاً لطلبة وأساتذة كليات التربية الرياضية. يستخدم الكاميرا لتصوير اللاعب أثناء الأداء الحركي، ثم يحلل حركة الجسم في الزمن الفعلي ويُخرج تقارير دقيقة عن زوايا المفاصل والأداء الحركي مقارنةً بالنموذج المرجعي الصحيح.
+1.2 الأهداف الرئيسية
+• تتبع حركة الجسم الكاملة (33 نقطة) في الزمن الفعلي بدقة عالية
+• حساب زوايا المفاصل الرئيسية: ركبة، ورك، كتف، كوع، كاحل (10 مفاصل)
+• مقارنة الأداء بنماذج مرجعية مع درجة تقييم من 0-100
+• تحليل فيديوهات مسجلة مسبقاً بالإضافة للكاميرا المباشرة
+• توليد تقارير PDF احترافية باللغة العربية مع RTL
+• معايرة المساحة لتحويل البكسلات لأبعاد حقيقية (سم)
+• معايرة تشويه العدسة (Lens Distortion) للكاميرات الواسعة
+• حفظ سجلات الجلسات ومتابعة تطور الأداء عبر الزمن
+• دعم التتبع اليدوي (Manual Tracking) كبديل للتتبع التلقائي
+• مقارنة Side-by-Side بين فيديو فعلي ومرجعي
+• تصدير البيانات الخام (CSV/Excel) للتحليل الخارجي
+• دعم Multi-Language (العربية + الإنجليزية)
+• نظام مصادقة (Authentication) للطلاب والأساتذة
+• نظام Backup/Restore لحماية البيانات
+1.3 المعمارية التقنية المثالية
+تم اختيار المعمارية بناءً على تحليل شامل للخيارات المتاحة، مع التركيز على: الاستقرار، سهولة النشر، الأداء، والتوسع المستقبلي.
+المكون
+التقنية المختارة
+البديل المرفوض
+السبب في الاختيار
+محرك الـ AI
+Python FastAPI Local Server
+MediaPipe.NET (غير مستقر على Windows)
+MediaPipe Python رسمي ومستقر 100% على Windows
+الاتصال
+HTTP JSON (localhost:5000)
+IPC stdin/stdout
+أسرع، أكثر موثوقية، أسهل Debugging
+واجهة المستخدم
+Windows Forms .NET 8
+WPF / MAUI
+سرعة تطوير + أداء ممتاز لـ 2D
+معالجة الفيديو
+OpenCvSharp4
+Emgu CV
+أخف + أسرع + NuGet رسمي
+قاعدة البيانات
+SQLite + EF Core 8
+SQL Server
+لا يحتاج تثبيت + ملف واحد يتحرك
+الرسوم البيانية
+ScottPlot.WinForms
+LiveCharts2
+Native GDI+ + أخف + أسرع
+تقارير PDF
+QuestPDF
+iTextSharp
+مجاني + Fluent API + دعم العربية
+الرسوميات المخصصة
+SkiaSharp
+GDI+
+أداء أفضل + دعم Animation + Overlay
+الحسابات
+System.Numerics + Math.NET
+Custom Math
+موثوقية + اختبار + تصفية
+Logging
+Serilog + Seq (Local)
+NLog
+Structured Logging + Query
+النشر
+Self-Contained + Inno Setup
+ClickOnce
+لا يحتاج .NET Runtime مثبت
+1.4 حزم NuGet المطلوبة
+الحزمة
+الإصدار
+الاستخدام
+البديل
+OpenCvSharp4.Windows
+4.9.x
+فتح الكاميرا + قراءة الفيديو
+—
+System.Net.Http.Json
+8.x
+الاتصال بـ Python FastAPI
+Newtonsoft.Json
+ScottPlot.WinForms
+5.x
+الرسوم البيانية
+LiveCharts2
+QuestPDF
+2024.x
+تقارير PDF
+iTextSharp
+Microsoft.EntityFrameworkCore.Sqlite
+8.x
+قاعدة البيانات
+—
+Microsoft.EntityFrameworkCore.Tools
+8.x
+Migrations
+—
+SkiaSharp.Views.WindowsForms
+2.88.x
+رسم الهيكل العظمي
+GDI+
+Math.NET Numerics
+5.x
+حسابات الزوايا + التصفية
+—
+Serilog
+3.x
+Logging
+NLog
+Serilog.Sinks.Seq
+6.x
+عرض Logs محلي
+—
+FluentValidation
+11.x
+Validation للمدخلات
+Manual Validation
+ClosedXML
+0.102.x
+Export Excel
+EPPlus (مدفوع)
+System.Text.Json
+8.x
+Serialization
+Newtonsoft.Json
+1.5 حزم Python المطلوبة
+الحزمة
+الإصدار
+الاستخدام
+fastapi
+0.110.x
+HTTP API Server
+uvicorn
+0.29.x
+ASGI Server
+mediapipe
+0.10.x
+Pose Detection (رسمي من Google)
+opencv-python
+4.9.x
+معالجة الفيديو
+numpy
+1.26.x
+حسابات الزوايا والمتجهات
+pydantic
+2.6.x
+Validation للـ API
+python-multipart
+0.0.9
+استقبال الصور
+ثانياً: قاعدة البيانات (SQLite) — المخطط الكامل
+SQLite تم اختياره لأنه: لا يحتاج خادم، ملف واحد (.db)، يدعم EF Core، سهل النسخ الاحتياطي، ومناسب للتطبيقات المكتبية.
+2.1 الجداول الرئيسية
+الجدول
+الحقول الرئيسية
+العلاقات
+ملاحظات
+Users
+Id, Username, PasswordHash, Role, FullName, Email, IsActive, CreatedAt
+—
+Admin / Student / Professor
+Athletes
+Id, UserId, Name, Age, Gender, Weight, Height, Sport, PhotoPath, CreatedAt
+→ Users
+Soft Delete
+Sessions
+Id, AthleteId, MovementType, RecordedAt, VideoPath, Notes, CalibrationId, Score, CreatedBy
+→ Athletes → Calibrations → Users
+حفظ كل الجلسات
+PoseFrames
+Id, SessionId, FrameNumber, Timestamp, LandmarksJson
+→ Sessions
+حفظ كل 5 frames فقط
+JointAngles
+Id, SessionId, FrameNumber, JointName, Angle, Deviation, Velocity, Acceleration, Timestamp
+→ Sessions
+كل frame محفوظ
+Calibrations
+Id, Name, PixelsPerCm, ReferenceObjectCm, CameraIndex, LensDistortionCoeffs, IsPerspective, CreatedAt
+—
+قابل لإعادة الاستخدام
+ReferenceMovements
+Id, MovementName, SportType, Description, AnglesJson, IsCustom, CreatedBy
+—
+نماذج مرجعية
+AppSettings
+Key (PK), Value, UpdatedAt
+—
+إعدادات التطبيق
+ActivityLog
+Id, UserId, Action, Details, Timestamp
+→ Users
+تتبع النشاط
+2.2 نماذج EF Core
+الملف
+الخصائص والدوال
+User.cs
+Id, Username, PasswordHash, Role (enum), FullName, Email, IsActive, CreatedAt | ValidatePassword() | Navigation: ICollection<Session>
+Athlete.cs
+Id, Name, Age, Gender, Weight, Height, Sport, PhotoPath | Navigation: ICollection<Session> | SoftDelete
+Session.cs
+Id, AthleteId, MovementType, RecordedAt, VideoPath, Notes, CalibrationId, Score, CreatedBy | Navigation: Athlete, Calibration, ICollection<PoseFrame>, ICollection<JointAngle>
+PoseFrame.cs
+Id, SessionId, FrameNumber, Timestamp, LandmarksJson | GetLandmarks() → List<PoseLandmark> | Save every 5 frames
+JointAngle.cs
+Id, SessionId, FrameNumber, JointName (enum), Angle, Deviation, Velocity, Acceleration, Timestamp
+Calibration.cs
+Id, Name, PixelsPerCm, ReferenceObjectCm, CameraIndex, LensDistortionCoeffs (JSON), IsPerspective, CreatedAt
+ReferenceMovement.cs
+Id, MovementName, SportType, Description, AnglesJson, IsCustom, CreatedBy | GetAngles() → Dictionary<JointName, AngleRange>
+PoseLandmark.cs
+X, Y, Z, Visibility | IsVisible() → bool (visibility > 0.5)
+2.3 استراتيجية البيانات
+• Data Seeding: إضافة النماذج المرجعية الافتراضية في أول تشغيل (EnsureCreated)
+• Archiving: حذف PoseFrames بعد 30 يوم (الزوايا تُحفظ دائماً)
+• Backup: زر Backup يُنشئ .zip من .db + Reports + Videos
+• Concurrency: SQLite Mode=Exclusive (قفل ملف واحد)
+• Migration: Code-First مع Migrations تلقائية
+ثالثاً: هيكل المشروع الكامل (Project Structure)
+الهيكل التالي يغطي كل جوانب المشروع بدون ترك أي شيء:
+SportMotionAnalysis.sln
+│
+├── 📁 src/
+│   ├── 📁 SportMotionAnalysis/                    ← مشروع WinForms .NET 8 الرئيسي
+│   │   │
+│   │   ├── 📁 Core/
+│   │   │   ├── 📁 Models/
+│   │   │   │   ├── User.cs
+│   │   │   │   ├── Athlete.cs
+│   │   │   │   ├── Session.cs
+│   │   │   │   ├── PoseFrame.cs
+│   │   │   │   ├── JointAngle.cs
+│   │   │   │   ├── Calibration.cs
+│   │   │   │   ├── ReferenceMovement.cs
+│   │   │   │   └── PoseLandmark.cs
+│   │   │   │
+│   │   │   ├── 📁 Enums/
+│   │   │   │   ├── JointName.cs (LeftKnee, RightKnee, ...)
+│   │   │   │   ├── MovementType.cs (Jump, Throw, Run, ...)
+│   │   │   │   ├── UserRole.cs (Admin, Student, Professor)
+│   │   │   │   └── AnalysisStatus.cs
+│   │   │   │
+│   │   │   ├── 📁 Services/
+│   │   │   │   ├── PoseDetectorService.cs          ← FastApiPoseDetector (HTTP)
+│   │   │   │   ├── AngleCalculator.cs
+│   │   │   │   ├── KinematicsCalculator.cs         ← Velocity + Acceleration
+│   │   │   │   ├── CalibrationService.cs
+│   │   │   │   ├── PerspectiveCalibrationService.cs ← 4-point calibration
+│   │   │   │   ├── LensDistortionService.cs        ← OpenCV calibrateCamera
+│   │   │   │   ├── ComparisonService.cs
+│   │   │   │   ├── SmoothingService.cs
+│   │   │   │   ├── TrajectoryService.cs            ← مسار النقطة
+│   │   │   │   ├── VideoService.cs
+│   │   │   │   ├── ReportGenerator.cs
+│   │   │   │   ├── ExportService.cs                ← CSV/Excel
+│   │   │   │   ├── BackupService.cs                ← Zip backup
+│   │   │   │   └── AuthService.cs                 ← Login/Password
+│   │   │   │
+│   │   │   ├── 📁 Interfaces/
+│   │   │   │   ├── IPoseDetector.cs
+│   │   │   │   ├── IAngleCalculator.cs
+│   │   │   │   ├── ICalibrationService.cs
+│   │   │   │   ├── IComparisonService.cs
+│   │   │   │   ├── IReportGenerator.cs
+│   │   │   │   ├── IExportService.cs
+│   │   │   │   └── IAuthService.cs
+│   │   │   │
+│   │   │   └── 📁 Validators/
+│   │   │       ├── AthleteValidator.cs
+│   │   │       ├── SessionValidator.cs
+│   │   │       └── UserValidator.cs
+│   │   │
+│   │   ├── 📁 Data/
+│   │   │   ├── AppDbContext.cs
+│   │   │   ├── Migrations/
+│   │   │   └── 📁 Repositories/
+│   │   │       ├── UserRepository.cs
+│   │   │       ├── AthleteRepository.cs
+│   │   │       ├── SessionRepository.cs
+│   │   │       ├── CalibrationRepository.cs
+│   │   │       └── ReferenceRepository.cs
+│   │   │
+│   │   ├── 📁 Forms/
+│   │   │   ├── LoginForm.cs                        ← تسجيل الدخول
+│   │   │   ├── MainForm.cs                         ← النافذة الرئيسية
+│   │   │   ├── AnalysisForm.cs                     ← التحليل المباشر
+│   │   │   ├── VideoAnalysisForm.cs               ← تحليل فيديو مسجل
+│   │   │   ├── CalibrationForm.cs                  ← معايرة المساحة
+│   │   │   ├── PerspectiveCalibrationForm.cs      ← معايرة المنظور
+│   │   │   ├── LensDistortionForm.cs              ← معايرة العدسة
+│   │   │   ├── AthleteForm.cs                      ← إدارة الرياضيين
+│   │   │   ├── ReportForm.cs                       ← عرض التقارير
+│   │   │   ├── DashboardForm.cs                    ← الإحصائيات
+│   │   │   ├── SettingsForm.cs                     ← الإعدادات
+│   │   │   ├── SetupWizardForm.cs                  ← معالج أول تشغيل
+│   │   │   ├── UserManagementForm.cs              ← إدارة المستخدمين
+│   │   │   └── ExportForm.cs                      ← تصدير البيانات
+│   │   │
+│   │   ├── 📁 UI/
+│   │   │   ├── 📁 Controls/
+│   │   │   │   ├── VideoPlayerControl.cs          ← عرض الفيديو + Overlay
+│   │   │   │   ├── SkeletonRendererControl.cs     ← رسم الهيكل العظمي
+│   │   │   │   ├── AngleGaugeControl.cs           ← مقياس الزاوية
+│   │   │   │   ├── AnglePanelControl.cs           ← لوحة الزوايا
+│   │   │   │   ├── TrajectoryOverlayControl.cs   ← مسار النقطة
+│   │   │   │   ├── DualVideoControl.cs            ← مقارنة فيديوهين
+│   │   │   │   ├── TimelineControl.cs             ← شريط الزمن
+│   │   │   │   └── ToastNotification.cs           ← إشعارات منبثقة
+│   │   │   │
+│   │   │   └── 📁 Themes/
+│   │   │       ├── AppTheme.cs
+│   │   │       ├── ColorPalette.cs
+│   │   │       └── FontManager.cs
+│   │   │
+│   │   ├── 📁 Reports/
+│   │   │   ├── ReportGenerator.cs
+│   │   │   └── 📁 Templates/
+│   │   │       ├── SessionReportTemplate.cs
+│   │   │       ├── ProgressReportTemplate.cs
+│   │   │       └── ComparisonReportTemplate.cs
+│   │   │
+│   │   ├── 📁 Localization/
+│   │   │   ├── Resources.ar.resx                   ← العربية
+│   │   │   ├── Resources.en.resx                   ← الإنجليزية
+│   │   │   └── LocalizationManager.cs
+│   │   │
+│   │   ├── 📁 ReferenceData/
+│   │   │   └── ReferenceAngles.json
+│   │   │
+│   │   └── 📁 Assets/
+│   │       ├── 📁 Icons/
+│   │       ├── 📁 Sounds/
+│   │       └── 📁 Fonts/
+│   │
+│   ├── 📁 python_server/                           ← Python FastAPI Server
+│   │   ├── main.py
+│   │   ├── pose_detector.py
+│   │   ├── angle_calculator.py
+│   │   ├── config.py
+│   │   └── requirements.txt
+│   │
+│   └── 📁 tests/
+│       ├── 📁 Unit/
+│       ├── 📁 Integration/
+│       └── 📁 UI/
+│
+├── 📁 database/
+│   └── sport_motion.db
+│
+├── 📁 reports/
+│   └── (PDF output)
+│
+├── 📁 docs/
+│   ├── UserManual_AR.pdf
+│   ├── DeveloperGuide.md
+│   └── Troubleshooting.md
+│
+└── 📁 installer/
+    ├── setup.iss (Inno Setup)
+    └── build.bat
+رابعاً: المراحل التنفيذية المثالية (45-60 يوم)
+المراحل مرتبة حسب الأولوية والاعتمادية. كل مرحلة تعتمد على المرحلة السابقة.
+المرحلة الأولى: الإعداد والبنية التحتية ⏱ 3-4 أيام
+#
+المهمة
+التفاصيل
+الأولوية
+الأيام
+1
+إنشاء Solution
+VS 2022 → WinForms .NET 8
+حرجة
+0.5
+2
+هيكل المجلدات
+كل المجلدات حسب القسم الثالث
+حرجة
+0.5
+3
+NuGet Packages
+جميع الحزم المذكورة
+حرجة
+0.5
+4
+Python venv + packages
+FastAPI + MediaPipe + OpenCV
+حرجة
+0.5
+5
+AppDbContext + Models
+9 Models + Fluent API
+حرجة
+1
+6
+EF Migrations
+InitialCreate + Seed Data
+حرجة
+0.5
+7
+AppTheme + Localization
+Colors + Fonts + AR/EN resources
+متوسطة
+0.5
+8
+Git + .gitignore
+Ignore: bin, obj, .db, venv
+عالية
+0.25
+9
+اختبار DB
+Insert + Select + Relations
+عالية
+0.25
+المرحلة الثانية: Python FastAPI Server ⏱ 4-5 أيام
+#
+المهمة
+التفاصيل
+الأولوية
+الأيام
+1
+FastAPI Skeleton
+main.py + routers + models
+حرجة
+0.5
+2
+Pose Detector
+MediaPipe Pose + 33 landmarks
+حرجة
+1
+3
+Angle Calculator
+10 زوايا رئيسية + NumPy
+حرجة
+1
+4
+API Endpoints
+/analyze (image) + /health
+حرجة
+0.5
+5
+Error Handling
+Logging + Exception Handling
+عالية
+0.5
+6
+Performance Test
+20+ FPS target + Memory
+عالية
+0.5
+7
+Packaging
+PyInstaller أو Embedded Python
+عالية
+0.5
+📌 نقطة حرجة: Proof of Concept
+   → قبل متابعة أي شيء: اختبار Python Server على صورة + فيديو
+   → قياس FPS: يجب أن يكون 20+ على CPU
+   → إذا فشل: توقف فوراً ومراجعه المعمارية
+المرحلة الثالثة: محرك C# + الاتصال ⏱ 5-7 أيام
+#
+المهمة
+التفاصيل
+الأولوية
+الأيام
+1
+IPoseDetector Interface
+Initialize, Detect, Dispose
+حرجة
+0.5
+2
+FastApiPoseDetector
+HttpClient + JSON + Retry
+حرجة
+1.5
+3
+AngleCalculator
+33 نقطة → 10 زوايا
+حرجة
+1
+4
+KinematicsCalculator
+Velocity + Acceleration
+عالية
+1
+5
+SmoothingService
+Moving Average + Outlier Rejection
+متوسطة
+0.5
+6
+TrajectoryService
+مسار النقطة عبر الزمن
+متوسطة
+0.5
+7
+CalibrationService
+Linear + Perspective + Lens
+عالية
+1
+8
+ComparisonService
+فعلي vs مرجعي + Score
+عالية
+1
+9
+Unit Tests
+AngleCalc + Kinematics + Comparison
+عالية
+1
+المرحلة الرابعة: الواجهة الرسومية الكاملة ⏱ 15-20 يوم
+4.1 — LoginForm + UserManagement
+#
+المهمة
+التفاصيل
+الأيام
+1
+LoginForm
+Username + Password + Role
+0.5
+2
+UserManagementForm
+CRUD Users + Roles
+1
+3
+AuthService
+PasswordHash + Validation
+0.5
+4.2 — MainForm + Navigation
+#
+المهمة
+التفاصيل
+الأيام
+1
+MainForm Layout
+SplitContainer + Sidebar + Content
+1
+2
+Navigation Panel
+أيقونات + ألوان + Animation
+1
+3
+StatusStrip
+Camera + FPS + User + Time
+0.5
+4
+Theme Application
+AppTheme على كل Controls
+0.5
+4.3 — VideoPlayerControl + SkeletonRenderer
+#
+المهمة
+التفاصيل
+الأيام
+1
+VideoPlayerControl
+PictureBox + DoubleBuffer + Mat→Bitmap
+1
+2
+SkeletonRenderer
+SkiaSharp + 33 نقطة + خطوط
+2
+3
+Color Coding
+أزرق/ذهبي/رمادي حسب visibility
+0.5
+4
+FPS Counter
+Overlay على الفيديو
+0.5
+5
+Trajectory Overlay
+مسار النقطة عبر الزمن
+1
+4.4 — AngleGaugeControl + AnglePanel
+#
+المهمة
+التفاصيل
+الأيام
+1
+Gauge Shape
+نصف دائرة 180° + Arc ملون
+1.5
+2
+Color Zones
+أخضر/أصفر/أحمر حسب النطاق
+0.5
+3
+Smooth Animation
+TargetAngle + Timer ±2°
+0.5
+4
+AnglePanel
+10 Gauges + Labels + Scroll
+1
+4.5 — AnalysisForm (التحليل المباشر)
+#
+المهمة
+التفاصيل
+الأيام
+1
+Layout
+SplitContainer 70/30
+0.5
+2
+Camera Selection
+ComboBox + Preview
+0.5
+3
+Athlete + Movement
+ComboBox + إضافة طالب
+0.5
+4
+BackgroundWorker
+Camera Loop + HTTP + Analysis
+2
+5
+UI Thread Safety
+Control.Invoke على كل شيء
+1
+6
+Start/Stop/Save
+Session + DB + PDF
+1
+7
+Live Comparison
+Gauges تتغير لحظياً
+1
+8
+Manual Tracking Mode
+نقر على المفصل + تتبع
+2
+4.6 — VideoAnalysisForm
+#
+المهمة
+التفاصيل
+الأيام
+1
+File Picker
+mp4, avi, mov, mkv
+0.25
+2
+Video Controls
+Play/Pause + Scrubbing + Speed
+1
+3
+Frame-by-Frame
+← → + رقم الإطار
+0.5
+4
+Slow Motion
+0.25x, 0.5x, 1x, 2x
+0.5
+5
+Batch Analysis
+BackgroundWorker + ProgressBar
+1
+6
+Export Video
+VideoWriter + Skeleton Overlay
+1
+7
+Dual Screen
+فيديو فعلي + مرجعي
+1.5
+4.7 — CalibrationForm + Perspective + Lens
+#
+المهمة
+التفاصيل
+الأيام
+1
+Linear Calibration
+نقطتين + بعد حقيقي
+0.5
+2
+Perspective Calibration
+4 نقاط + تحويل المنظور
+1.5
+3
+Lens Distortion
+Checkerboard + OpenCV
+1.5
+4
+Save/Load
+Calibrations Repository
+0.5
+4.8 — AthleteForm + Dashboard + ReportForm
+#
+المهمة
+التفاصيل
+الأيام
+1
+AthleteForm
+CRUD + Search + Photo + Sessions
+1.5
+2
+DashboardForm
+Cards + Charts + Filters
+2
+3
+ReportForm
+List + Preview + Export
+1
+4
+SettingsForm
+Camera + AI + Alerts + Language
+1
+المرحلة الخامسة: التقارير والتصدير ⏱ 5-7 أيام
+#
+المهمة
+التفاصيل
+الأولوية
+الأيام
+1
+Session Report
+QuestPDF + Header + Table + Charts + Footer
+حرجة
+1.5
+2
+Progress Report
+مقارنة N جلسات + Line Chart
+عالية
+1
+3
+Comparison Report
+فعلي vs مرجعي + Radar Chart
+عالية
+1
+4
+Arabic RTL
+Fonts + Direction + Text
+حرجة
+1
+5
+CSV Export
+JointAngles + PoseFrames
+عالية
+0.5
+6
+Excel Export
+ClosedXML + Formatting
+عالية
+0.5
+7
+Video Export
+Analyzed Video with Overlay
+متوسطة
+1
+المرحلة السادسة: الاختبار والجودة ⏱ 5-7 أيام
+#
+المهمة
+التفاصيل
+الأولوية
+الأيام
+1
+Unit Tests
+Services + Validators + Models
+حرجة
+1
+2
+Integration Tests
+C# → Python → DB → PDF
+حرجة
+1
+3
+Performance Tests
+FPS + RAM + CPU + 30min Stability
+حرجة
+1
+4
+UI Tests
+Forms + Controls + Thread Safety
+عالية
+1
+5
+Camera Tests
+Built-in + Logitech + DroidCam
+عالية
+0.5
+6
+PDF Tests
+Arabic + Colors + Charts + Size
+عالية
+0.5
+7
+Clean Machine
+VM بدون .NET/Python
+حرجة
+1
+8
+Security Tests
+Auth + SQL Injection + XSS
+عالية
+0.5
+المرحلة السابعة: النشر والتوثيق ⏱ 3-5 أيام
+#
+المهمة
+التفاصيل
+الأولوية
+الأيام
+1
+Self-Contained Publish
+dotnet publish -r win-x64
+حرجة
+0.5
+2
+Inno Setup
+Installer + .NET + Python + Shortcuts
+حرجة
+1
+3
+First-Run Wizard
+Camera + AI + Folder + Language
+عالية
+0.5
+4
+User Manual AR
+PDF: خطوات + صور + FAQs
+عالية
+1
+5
+Developer Guide
+Architecture + API + Extension
+متوسطة
+0.5
+6
+Troubleshooting
+مشاكل شائعة + حلول
+متوسطة
+0.5
+7
+GitHub Release
+v1.0.0 + Changelog + Screenshots
+متوسطة
+0.5
+خامساً: قائمة الميزات المتكاملة (Features Checklist)
+القائمة التالية تغطي كل ميزات نظام تحليل الحركة الرياضية المثالي. تم مقارنتها بـ Kinovea (المرجع) وSimi Motion (الاحترافي).
+5.1 ميزات التقاط وتحليل الفيديو
+#
+الميزة
+الوصف
+الأولوية
+Kinovea
+Simi
+1
+كاميرا مباشرة
+فتح كاميرا ويب والتقاط مباشر
+P0
+✅
+✅
+2
+فتح فيديو مسجل
+mp4, avi, mov, mkv
+P0
+✅
+✅
+3
+تسجيل فيديو
+حفظ الفيديو أثناء التقاط
+P0
+✅
+✅
+4
+تشغيل بطيء
+0.25x, 0.5x, 1x, 2x
+P1
+✅
+✅
+5
+Frame-by-Frame
+التنقل إطار بإطار
+P1
+✅
+✅
+6
+Working Zone
+تحديد منطقة العمل في الفيديو
+P2
+✅
+❌
+7
+Time Scaling
+تغيير سرعة التشغيل
+P1
+✅
+✅
+8
+Multi-Window
+فتح عدة نوافذ فيديو
+P2
+✅
+✅
+9
+Video Export
+تصدير الفيديو مع Overlay
+P1
+✅
+✅
+5.2 ميزات التتبع والكشف
+#
+الميزة
+الوصف
+الأولوية
+Kinovea
+Simi
+1
+Auto-tracking (AI)
+MediaPipe 33 نقطة تلقائياً
+P0
+✅
+✅
+2
+Manual Tracking
+وضع نقاط يدوياً والتتبع
+P1
+✅
+✅
+3
+Semi-Auto Tracking
+نقطة يدوية + تتبع تلقائي
+P2
+✅
+✅
+4
+Trajectory
+مسار النقطة عبر الزمن
+P1
+✅
+✅
+5
+Visibility Check
+تجاهل النقاط غير المرئية
+P0
+❌
+✅
+6
+Multi-Person
+كشف أكثر من شخص
+P3
+❌
+✅
+5.3 ميزات القياس والتحليل
+#
+الميزة
+الوصف
+الأولوية
+Kinovea
+Simi
+1
+زوايا المفاصل
+حساب زوايا 10 مفاصل
+P0
+✅
+✅
+2
+مسافات
+قياس المسافة بين نقطتين
+P1
+✅
+✅
+3
+سرعة خطية
+Velocity من المسافة/الزمن
+P1
+✅
+✅
+4
+تسارع خطي
+Acceleration من ΔVelocity
+P1
+✅
+✅
+5
+سرعة زاوية
+Angular Velocity
+P2
+✅
+✅
+6
+تسارع زاوي
+Angular Acceleration
+P2
+✅
+✅
+7
+مقارنة مرجعية
+فعلي vs مثالي + Score
+P0
+✅
+✅
+8
+Deviation
+انحراف الزاوية عن المثالي
+P1
+✅
+✅
+9
+Color Coding
+أخضر/أصفر/أحمر حسب الانحراف
+P1
+✅
+✅
+5.4 ميزات المعايرة
+#
+الميزة
+الوصف
+الأولوية
+Kinovea
+Simi
+1
+Linear Calibration
+نقطتين + بعد حقيقي
+P0
+✅
+✅
+2
+Perspective Calibration
+4 نقاط + تحويل المنظور
+P1
+✅
+✅
+3
+Lens Distortion
+معايرة تشويه العدسة
+P1
+✅
+✅
+4
+Grid Calibration
+شبكة معايرة
+P2
+✅
+✅
+5
+Save/Load
+حفظ واسترجاع المعايرات
+P1
+✅
+✅
+5.5 ميزات التقارير والتصدير
+#
+الميزة
+الوصف
+الأولوية
+Kinovea
+Simi
+1
+PDF Reports
+تقارير احترافية بالعربية
+P0
+❌
+✅
+2
+CSV Export
+تصدير البيانات الخام
+P1
+✅
+✅
+3
+Excel Export
+تصدير منسق بـ Excel
+P1
+❌
+✅
+4
+Video Export
+فيديو محلل مع Overlay
+P1
+✅
+✅
+5
+Charts
+Line + Bar + Radar + Scatter
+P1
+✅
+✅
+6
+Arabic RTL
+دعم كامل للعربية
+P0
+❌
+❌
+7
+Print
+طباعة التقارير
+P2
+✅
+✅
+5.6 ميزات التعليم والتعاون
+#
+الميزة
+الوصف
+الأولوية
+Kinovea
+Simi
+1
+Dual Screen
+مقارنة فيديو فعلي + مرجعي
+P1
+✅
+✅
+2
+Side-by-Side
+عرض جنبي للمقارنة
+P1
+✅
+✅
+3
+Overlay
+تراكب فيديوهين
+P2
+✅
+✅
+4
+Annotations
+تعليقات على الفيديو
+P2
+✅
+✅
+5
+Voice Notes
+ملاحظات صوتية
+P3
+❌
+❌
+6
+Multi-Language
+AR + EN + 24 لغة أخرى
+P2
+✅
+❌
+5.7 ميزات الأمان والإدارة
+#
+الميزة
+الوصف
+الأولوية
+Kinovea
+Simi
+1
+Authentication
+تسجيل دخول + Roles
+P1
+❌
+❌
+2
+Data Validation
+Validation على كل المدخلات
+P1
+❌
+❌
+3
+Backup/Restore
+حماية البيانات
+P1
+❌
+❌
+4
+Activity Log
+تتبع كل النشاطات
+P2
+❌
+❌
+5
+Auto-Update
+تحديث تلقائي
+P3
+❌
+❌
+سادساً: المخاطر والحلول الجاهزة
+#
+الخطر
+الاحتمالية
+التأثير
+الحل الجاهز
+الوقت للحل
+1
+Python Server يتعطل
+متوسطة
+عالي
+Health Check كل 5 ثواني + Auto-restart
+0.5 يوم
+2
+MediaPipe بطيء على CPU
+متوسطة
+عالي
+model_complexity=0 + Frame Skip
+0.5 يوم
+3
+CrossThread Exception
+عالية
+متوسط
+Control.Invoke على كل UI update
+0.5 يوم
+4
+قاعدة البيانات تكبر
+متوسطة
+متوسط
+Archiving بعد 30 يوم + حذف تلقائي
+0.5 يوم
+5
+الكاميرا تنقطع
+منخفضة
+متوسط
+Auto-reconnect كل 3 ثواني + رسالة خطأ
+0.25 يوم
+6
+الكشف غير دقيق
+عالية
+متوسط
+Manual Mode + تنبيه الإضاءة
+1 يوم
+7
+Memory Leak
+منخفضة
+عالي
+Dispose() على كل Mat + Bitmap
+0.5 يوم
+8
+Arabic PDF مشكلة
+متوسطة
+متوسط
+اختبار QuestPDF مع Arabic Fonts
+0.5 يوم
+9
+Installer كبير
+متوسطة
+منخفض
+Framework-Dependent + .NET Runtime
+0.5 يوم
+10
+Security
+منخفضة
+عالي
+Password Hash + SQL Parametrization
+0.5 يوم
+سابعاً: الجدول الزمني المثالي
+المرحلة
+المدة
+المهام
+نقطة التحقق (DoD)
+الأولى: الإعداد
+3-4 أيام
+9 مهام
+DB تعمل + Git جاهز + Python Server يعمل
+الثانية: Python Server
+4-5 أيام
+7 مهام
+PoC: 20+ FPS + 33 landmark دقيقة
+الثالثة: C# Engine
+5-7 أيام
+9 مهام
+HTTP + Angles + Kinematics + Tests
+الرابعة: UI الكامل
+15-20 يوم
+35+ مهمة
+كل Forms تعمل + Analysis يسجل جلسة
+الخامسة: التقارير
+5-7 أيام
+7 مهام
+PDF + CSV + Excel + Video Export
+السادسة: الاختبار
+5-7 أيام
+8 مهام
+كل Tests تمر + Clean Machine يعمل
+السابعة: النشر
+3-5 أيام
+7 مهام
+Installer + Manual + GitHub Release
+الإجمالي
+40-55 يوم
+82+ مهمة
+مشروع كامل متكامل
+📌 ملاحظات الجدول الزمني
+   → المدة لـ مطور واحد بدوام كامل (8 ساعات/يوم)
+   → لو دوام جزئي (4 ساعات): المدة تتضاعف (80-110 يوم)
+   → لو فريق 2 أشخاص: المدة تنخفض لـ 25-35 يوم
+   → المرحلة الرابعة (UI) هي الأطول: 40% من الوقت الإجمالي
+ثامناً: متطلبات النظام
+8.1 متطلبات الجهاز (Hardware)
+المكون
+الحد الأدنى
+الموصى به
+ملاحظة
+المعالج
+Intel Core i5 جيل 8
+Intel Core i7 جيل 10+
+أو AMD Ryzen 5 3600+
+الذاكرة
+8 GB RAM
+16 GB RAM
+للتحليل المستمر
+التخزين
+5 GB
+20 GB+
+للفيديوهات والتقارير
+الكاميرا
+720p 30fps
+1080p 60fps
+USB Webcam أو Built-in
+كارت الشاشة
+DirectX 11
+DirectX 12
+GPU غير مطلوب للـ AI
+الإضاءة
+300 lux
+500+ lux
+خلفية أحادية اللون
+8.2 متطلبات البرامج (Software)
+المكون
+الإصدار
+ملاحظة
+Windows
+10 (1903+) أو 11
+64-bit فقط
+.NET Runtime
+مدمج في Installer
+Self-Contained
+Python
+مدمج في Installer
+Embedded Distribution
+Visual C++ Redist
+مدمج في Installer
+—
+8.3 مكونات الـ Installer
+المكون
+الحجم التقريبي
+الإجراء
+التطبيق (Self-Contained)
+80-120 MB
+ملف exe + DLLs
+Python Server
+50-80 MB
+Embedded Python + packages
+قاعدة البيانات
+1 MB
+SQLite فارغة + Seed Data
+الخطوط العربية
+5-10 MB
+Cairo, Amiri, Arial
+الإجمالي
+150-220 MB
+—
+تاسعاً: مقارنة الخطط الأربعة
+المعيار
+الأصلية (IPC)
+المُحسّنة (.NET)
+الجديدة (FastAPI)
+المثالية (الحالية)
+الاستقرار
+⭐⭐⭐
+⭐⭐
+⭐⭐⭐⭐⭐
+⭐⭐⭐⭐⭐
+الأداء
+⭐⭐⭐
+⭐⭐⭐⭐
+⭐⭐⭐⭐
+⭐⭐⭐⭐⭐
+سهولة التطوير
+⭐⭐
+⭐⭐⭐⭐
+⭐⭐⭐⭐
+⭐⭐⭐⭐⭐
+سهولة النشر
+⭐⭐
+⭐⭐⭐⭐⭐
+⭐⭐⭐⭐
+⭐⭐⭐⭐⭐
+التوسع
+⭐⭐⭐⭐
+⭐⭐
+⭐⭐⭐⭐
+⭐⭐⭐⭐⭐
+الكفاءة
+⭐⭐⭐
+⭐⭐⭐⭐
+⭐⭐⭐⭐
+⭐⭐⭐⭐⭐
+الاكتمال
+⭐⭐⭐
+⭐⭐⭐
+⭐⭐⭐⭐
+⭐⭐⭐⭐⭐
+الإجمالي
+55/100
+60/100
+75/100
+95/100
+الخطة المثالية تتفوق على كل الخطط السابقة بفارق كبير (95 vs 75). تجمع بين استقرار Python FastAPI وسهولة تطوير C#، مع إضافة كل الميزات المفقودة.
+عاشراً: الخطوات التالية المقترحة
+1. التحقق من وجود Python 3.11+ على الجهاز
+2. تثبيت FastAPI + MediaPipe + OpenCV والتأكد من عملهم
+3. إنشاء PoC في 1-2 يوم: كاميرا → Python Server → زاوية واحدة
+4. إذا نجح PoC: البدء بالمرحلة الأولى (الإعداد)
+5. إذا فشل PoC: مراجعة المعمارية أو تغيير MediaPipe لـ OpenPose
+6. إنشاء Git Repository وإعداد .gitignore
+7. كتابة Models الأساسية (User, Athlete, Session, etc.)
+8. اختبار QuestPDF مع نص عربي RTL قبل البدء في التقارير
+📌 توصية نهائية
+   → الخطة المثالية تغطي 95% من جوانب المشروع بدون ترك أي شيء مهم
+   → الـ 5% المتبقية هي ميزات متقدمة (3D, Multi-Camera, Cloud) يمكن إضافتها لاحقاً
+   → البدء بالـ PoC هو أهم خطوة — لا تبدأ أي شيء حتى تتأكد من عمل Python Server
+   → المدة الواقعية: 40-55 يوم (دوام كامل) أو 80-110 يوم (دوام جزئي)

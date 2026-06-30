@@ -1,0 +1,67 @@
+# ==========================================
+# .gitignore — Sport Motion Analysis System
+# ==========================================
+
+# ---- Python ----
+src/python_server/.venv/
+src/python_server/__pycache__/
+src/python_server/*.pyc
+src/python_server/*.pyo
+src/python_server/.pytest_cache/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ---- .NET / C# ----
+**/bin/
+**/obj/
+**/.vs/
+**/*.user
+**/*.suo
+**/*.userprefs
+src/SportMotionAnalysis/Properties/launchSettings.json
+
+# ---- Database ----
+database/*.db
+database/*.db-shm
+database/*.db-wal
+# Keep seed script but not actual DB
+!database/.gitkeep
+
+# ---- Reports / Output ----
+reports/*.pdf
+reports/*.xlsx
+reports/*.csv
+logs/*.log
+logs/*.txt
+
+# ---- Secrets / Config ----
+appsettings.Production.json
+*.pfx
+*.p12
+secrets.json
+
+# ---- Media / Large Files ----
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.wmv
+
+# ---- IDE ----
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ---- Installer Artifacts ----
+installer/Output/
+
+# ---- NuGet ----
+*.nupkg
+*.snupkg
+packages/
