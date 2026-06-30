@@ -49,6 +49,14 @@ class PoseDetector:
         else:
             img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
         
+        # ✅ [FIX] تصغير الصورة إلى 480px عرضاً قبل المعالجة لتقليل الحمل
+        # هذا يُسرّع MediaPipe بشكل كبير ويقلل استهلاك RAM
+        MAX_WIDTH = 480
+        h, w = img_rgb.shape[:2]
+        if w > MAX_WIDTH:
+            scale = MAX_WIDTH / w
+            img_rgb = cv2.resize(img_rgb, (MAX_WIDTH, int(h * scale)), interpolation=cv2.INTER_AREA)
+
         # معالجة الصورة باستخدام MediaPipe
         results = self.pose.process(img_rgb)
         
