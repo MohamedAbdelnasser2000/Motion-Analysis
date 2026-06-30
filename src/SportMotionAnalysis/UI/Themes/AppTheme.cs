@@ -10,81 +10,83 @@ public static class AppTheme
 {
     // ==================== Color Palette ====================
 
+    public static bool IsDarkMode = false;
+
     /// <summary>الأزرق الداكن الرئيسي — شريط التنقل والعناوين</summary>
-    public static readonly Color Primary      = ColorTranslator.FromHtml("#1A4D8F");
+    public static Color Primary      = ColorTranslator.FromHtml("#1A4D8F");
 
     /// <summary>أزرق فاتح للـ Hover</summary>
-    public static readonly Color PrimaryLight = ColorTranslator.FromHtml("#2A6AC4");
+    public static Color PrimaryLight = ColorTranslator.FromHtml("#2A6AC4");
 
     /// <summary>أزرق داكن جداً للـ Active</summary>
-    public static readonly Color PrimaryDark  = ColorTranslator.FromHtml("#0F2F5A");
+    public static Color PrimaryDark  = ColorTranslator.FromHtml("#0F2F5A");
 
     /// <summary>الذهبي — التمييز والزوايا المثالية</summary>
-    public static readonly Color Accent       = ColorTranslator.FromHtml("#C9A84C");
+    public static Color Accent       = ColorTranslator.FromHtml("#C9A84C");
 
     /// <summary>ذهبي فاتح</summary>
-    public static readonly Color AccentLight  = ColorTranslator.FromHtml("#E8C97A");
+    public static Color AccentLight  = ColorTranslator.FromHtml("#E8C97A");
 
     /// <summary>خلفية المحتوى الرئيسي</summary>
-    public static readonly Color Background   = ColorTranslator.FromHtml("#F0F4F8");
+    public static Color Background   = ColorTranslator.FromHtml("#F0F4F8");
 
     /// <summary>خلفية بيضاء للبطاقات والنماذج</summary>
-    public static readonly Color Surface      = ColorTranslator.FromHtml("#FFFFFF");
+    public static Color Surface      = ColorTranslator.FromHtml("#FFFFFF");
 
     /// <summary>خلفية ثانوية للأقسام</summary>
-    public static readonly Color SurfaceAlt   = ColorTranslator.FromHtml("#E8EDF5");
+    public static Color SurfaceAlt   = ColorTranslator.FromHtml("#E8EDF5");
 
     /// <summary>نص داكن رئيسي</summary>
-    public static readonly Color TextPrimary  = ColorTranslator.FromHtml("#1A1A2E");
+    public static Color TextPrimary  = ColorTranslator.FromHtml("#1A1A2E");
 
     /// <summary>نص ثانوي رمادي</summary>
-    public static readonly Color TextSecondary= ColorTranslator.FromHtml("#6B7A99");
+    public static Color TextSecondary= ColorTranslator.FromHtml("#6B7A99");
 
     /// <summary>نص فاتح على خلفية داكنة</summary>
-    public static readonly Color TextLight    = ColorTranslator.FromHtml("#F0F4F8");
+    public static Color TextLight    = ColorTranslator.FromHtml("#F0F4F8");
 
     /// <summary>حدود خفيفة</summary>
-    public static readonly Color Border       = ColorTranslator.FromHtml("#D1DCF0");
+    public static Color Border       = ColorTranslator.FromHtml("#D1DCF0");
 
     /// <summary>حدود داكنة</summary>
-    public static readonly Color BorderDark   = ColorTranslator.FromHtml("#A8BBDA");
+    public static Color BorderDark   = ColorTranslator.FromHtml("#A8BBDA");
 
     // ==================== Status Colors ====================
 
     /// <summary>أخضر — ضمن النطاق المثالي</summary>
-    public static readonly Color StatusGreen  = ColorTranslator.FromHtml("#27AE60");
+    public static Color StatusGreen  = ColorTranslator.FromHtml("#27AE60");
 
     /// <summary>أخضر فاتح للخلفية</summary>
-    public static readonly Color StatusGreenBg= ColorTranslator.FromHtml("#D5F5E3");
+    public static Color StatusGreenBg= ColorTranslator.FromHtml("#D5F5E3");
 
     /// <summary>أصفر/برتقالي — تحذير (±15°)</summary>
-    public static readonly Color StatusYellow = ColorTranslator.FromHtml("#F39C12");
+    public static Color StatusYellow = ColorTranslator.FromHtml("#F39C12");
 
     /// <summary>أصفر فاتح للخلفية</summary>
-    public static readonly Color StatusYellowBg=ColorTranslator.FromHtml("#FEF9E7");
+    public static Color StatusYellowBg=ColorTranslator.FromHtml("#FEF9E7");
 
     /// <summary>أحمر — خطأ (±30°+)</summary>
-    public static readonly Color StatusRed    = ColorTranslator.FromHtml("#E74C3C");
+    public static Color StatusRed    = ColorTranslator.FromHtml("#E74C3C");
 
     /// <summary>أحمر فاتح للخلفية</summary>
-    public static readonly Color StatusRedBg  = ColorTranslator.FromHtml("#FDEDEC");
+    public static Color StatusRedBg  = ColorTranslator.FromHtml("#FDEDEC");
 
     /// <summary>رمادي — landmark منخفضة الثقة</summary>
-    public static readonly Color StatusGray   = ColorTranslator.FromHtml("#95A5A6");
+    public static Color StatusGray   = ColorTranslator.FromHtml("#95A5A6");
 
     // ==================== Skeleton Colors ====================
 
     /// <summary>لون المفاصل في النطاق المثالي</summary>
-    public static readonly Color SkeletonGood    = ColorTranslator.FromHtml("#1A4D8F");
+    public static Color SkeletonGood    = ColorTranslator.FromHtml("#1A4D8F");
 
     /// <summary>لون المفاصل في منطقة التحذير</summary>
-    public static readonly Color SkeletonWarning = ColorTranslator.FromHtml("#C9A84C");
+    public static Color SkeletonWarning = ColorTranslator.FromHtml("#C9A84C");
 
     /// <summary>لون المفاصل في منطقة الخطأ</summary>
-    public static readonly Color SkeletonError   = ColorTranslator.FromHtml("#E74C3C");
+    public static Color SkeletonError   = ColorTranslator.FromHtml("#E74C3C");
 
     /// <summary>لون خطوط الهيكل</summary>
-    public static readonly Color SkeletonLine    = ColorTranslator.FromHtml("#4A90D9");
+    public static Color SkeletonLine    = ColorTranslator.FromHtml("#4A90D9");
 
     // ==================== Font Sizes ====================
     public const float FontSizeXS   = 8f;
@@ -281,5 +283,30 @@ public static class AppTheme
         path.AddArc(rect.X, rect.Bottom - d, d, d, 90, 90);
         path.CloseFigure();
         return path;
+    }
+
+    public static void SetDarkMode(bool isDark)
+    {
+        IsDarkMode = isDark;
+        if (IsDarkMode)
+        {
+            Background = ColorTranslator.FromHtml("#121212");
+            Surface = ColorTranslator.FromHtml("#1E1E1E");
+            SurfaceAlt = ColorTranslator.FromHtml("#2D2D2D");
+            TextPrimary = ColorTranslator.FromHtml("#E0E0E0");
+            TextSecondary = ColorTranslator.FromHtml("#A0A0A0");
+            Border = ColorTranslator.FromHtml("#333333");
+            BorderDark = ColorTranslator.FromHtml("#555555");
+        }
+        else
+        {
+            Background = ColorTranslator.FromHtml("#F0F4F8");
+            Surface = ColorTranslator.FromHtml("#FFFFFF");
+            SurfaceAlt = ColorTranslator.FromHtml("#E8EDF5");
+            TextPrimary = ColorTranslator.FromHtml("#1A1A2E");
+            TextSecondary = ColorTranslator.FromHtml("#6B7A99");
+            Border = ColorTranslator.FromHtml("#D1DCF0");
+            BorderDark = ColorTranslator.FromHtml("#A8BBDA");
+        }
     }
 }

@@ -1,5 +1,6 @@
 using OpenCvSharp;
 using OpenCvSharp.Extensions;
+using Serilog;
 using SportMotionAnalysis.Core.Interfaces;
 using SportMotionAnalysis.Core.Models;
 using SportMotionAnalysis.Core.Enums;
@@ -15,19 +16,24 @@ namespace SportMotionAnalysis.Forms;
 public partial class AnalysisForm : Form
 {
     private readonly IPoseDetector _poseDetector;
+    private readonly IAuthService _authService;       // ✅ [FIX-3] لاستخدام CurrentUser.Id
     private readonly AthleteRepository _athleteRepo;
     private readonly SessionRepository _sessionRepo;
     private readonly JointAngleRepository _angleRepo;
 
     private VideoCapture? _capture;
-    private System.Windows.Forms.Timer _frameTimer;
+    private System.Windows.Forms.Timer _frameTimer = null!;
     private bool _isProcessingFrame = false;
-    
+
+    // ✅ [FIX-4] Frame Skip — معالجة إطار من كل 3 بدلاً من الكل
+    private int _frameCounter = 0;
+    private const int PROCESS_EVERY_NTH = 3;
+
     // تسجيل الجلسة
     private bool _isRecording = false;
     private Session? _currentSession;
     private int _frameCount = 0;
-    
+
     // UI Controls
     private VideoPlayerControl _videoPlayer = null!;
     private AnglePanelControl _anglePanel = null!;
@@ -35,7 +41,7 @@ public partial class AnalysisForm : Form
     private Button _btnRecord = null!;
     private ComboBox _cmbAthletes = null!;
     private ComboBox _cmbMovement = null!;
-    
+
     public AnalysisForm()
     {
         InitializeComponent();
@@ -43,23 +49,25 @@ public partial class AnalysisForm : Form
 
     public AnalysisForm(
         IPoseDetector poseDetector,
+        IAuthService authService,
         AthleteRepository athleteRepo,
         SessionRepository sessionRepo,
         JointAngleRepository angleRepo)
     {
         _poseDetector = poseDetector;
+        _authService = authService;
         _athleteRepo = athleteRepo;
         _sessionRepo = sessionRepo;
         _angleRepo = angleRepo;
-        
+
         InitializeComponent();
         SetupUI();
-        LoadDataAsync();
-        
+        _ = LoadDataAsync();
+
         _frameTimer = new System.Windows.Forms.Timer { Interval = 33 }; // ~30fps
         _frameTimer.Tick += FrameTimer_Tick;
     }
-    
+
     private void SetupUI()
     {
         this.Text = "التحليل المباشر (الكاميرا)";
@@ -67,117 +75,138 @@ public partial class AnalysisForm : Form
         this.BackColor = AppTheme.Background;
         this.RightToLeft = RightToLeft.Yes;
         this.RightToLeftLayout = true;
-        
+
         // Video Panel
         var pnlVideo = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20) };
         _videoPlayer = new VideoPlayerControl { Dock = DockStyle.Fill };
         pnlVideo.Controls.Add(_videoPlayer);
-        
+
         // Right Panel
         var pnlRight = new Panel { Dock = DockStyle.Right, Width = 350, Padding = new Padding(20) };
-        
+
         // Controls Panel (Top of Right Panel)
         var pnlControls = new Panel { Dock = DockStyle.Top, Height = 180 };
-        
+
         var lblAthlete = new Label { Text = "الرياضي:", Dock = DockStyle.Top, Height = 30, ForeColor = AppTheme.TextPrimary, Font = AppTheme.FontRegular(11) };
         _cmbAthletes = new ComboBox { Dock = DockStyle.Top, DropDownStyle = ComboBoxStyle.DropDownList, DisplayMember = "Name", ValueMember = "Id", Font = AppTheme.FontRegular(11) };
-        
+
         var lblMovement = new Label { Text = "الحركة:", Dock = DockStyle.Top, Height = 30, ForeColor = AppTheme.TextPrimary, Font = AppTheme.FontRegular(11) };
         _cmbMovement = new ComboBox { Dock = DockStyle.Top, DropDownStyle = ComboBoxStyle.DropDownList, Font = AppTheme.FontRegular(11) };
         _cmbMovement.DataSource = Enum.GetValues(typeof(MovementType));
-        
+
         _btnCamera = new Button { Dock = DockStyle.Top, Height = 40, Text = "تشغيل الكاميرا", Margin = new Padding(0, 10, 0, 0) };
         AppTheme.ApplySecondaryButton(_btnCamera);
-        _btnCamera.Click += BtnCamera_Click;
-        
+        // ✅ [FIX-2] استخدام wrapper لتجنب async void في Event Handler
+        _btnCamera.Click += (s, e) => _ = BtnCameraClickAsync(s, e);
+
         _btnRecord = new Button { Dock = DockStyle.Top, Height = 40, Text = "بدء التسجيل", Enabled = false };
         AppTheme.ApplyPrimaryButton(_btnRecord);
-        _btnRecord.Click += BtnRecord_Click;
-        
+        // ✅ [FIX-2] استخدام wrapper لتجنب async void في Event Handler
+        _btnRecord.Click += (s, e) => _ = BtnRecordClickAsync(s, e);
+
         pnlControls.Controls.Add(_btnRecord);
         pnlControls.Controls.Add(_btnCamera);
         pnlControls.Controls.Add(_cmbMovement);
         pnlControls.Controls.Add(lblMovement);
         pnlControls.Controls.Add(_cmbAthletes);
         pnlControls.Controls.Add(lblAthlete);
-        
+
         // Angles Panel
         _anglePanel = new AnglePanelControl { Dock = DockStyle.Fill };
-        
+
         pnlRight.Controls.Add(_anglePanel);
         pnlRight.Controls.Add(pnlControls);
-        
+
         this.Controls.Add(pnlVideo);
         this.Controls.Add(pnlRight);
     }
 
-    private async void LoadDataAsync()
+    private async Task LoadDataAsync()
     {
-        var athletes = await _athleteRepo.GetAllAsync();
-        _cmbAthletes.DataSource = null;
-        _cmbAthletes.DisplayMember = "Name";
-        _cmbAthletes.ValueMember = "Id";
-        _cmbAthletes.DataSource = athletes.ToList();
-    }
-    
-    private async void BtnCamera_Click(object sender, EventArgs e)
-    {
-        if (_capture == null || !_capture.IsOpened())
+        try
         {
-            _btnCamera.Enabled = false;
-            _btnCamera.Text = "جاري الاتصال بالكاميرا...";
-            
-            // فتح الكاميرا في مسار خلفي لمنع تجميد الواجهة
-            _capture = await Task.Run(() => new VideoCapture(0, VideoCaptureAPIs.DSHOW));
-            
-            if (!_capture.IsOpened())
+            var athletes = await _athleteRepo.GetAllAsync();
+            _cmbAthletes.DataSource = null;
+            _cmbAthletes.DisplayMember = "Name";
+            _cmbAthletes.ValueMember = "Id";
+            _cmbAthletes.DataSource = athletes.ToList();
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "فشل تحميل بيانات الرياضيين");
+        }
+    }
+
+    // ✅ [FIX-2] async Task بدلاً من async void — الاستثناءات لا تُسقط التطبيق
+    private async Task BtnCameraClickAsync(object? sender, EventArgs e)
+    {
+        try
+        {
+            if (_capture == null || !_capture.IsOpened())
             {
-                MessageBox.Show("لا يمكن الوصول للكاميرا");
+                _btnCamera.Enabled = false;
+                _btnCamera.Text = "جاري الاتصال بالكاميرا...";
+
+                // فتح الكاميرا في مسار خلفي لمنع تجميد الواجهة
+                _capture = await Task.Run(() => new VideoCapture(0, VideoCaptureAPIs.DSHOW));
+
+                if (!_capture.IsOpened())
+                {
+                    MessageBox.Show("لا يمكن الوصول للكاميرا. تأكد من توصيل الكاميرا وأنها غير مستخدمة.", "خطأ في الكاميرا", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    _btnCamera.Enabled = true;
+                    _btnCamera.Text = "تشغيل الكاميرا";
+                    return;
+                }
+
+                // التحقق من اتصال Python Server
+                _videoPlayer.SetStatus("جاري الاتصال بنظام الذكاء الاصطناعي...");
+                bool isAiConnected = await _poseDetector.CheckHealthAsync();
+                if (!isAiConnected)
+                {
+                    // محاولة ثانية بعد 2 ثانية
+                    await Task.Delay(2000);
+                    isAiConnected = await _poseDetector.CheckHealthAsync();
+                }
+
                 _btnCamera.Enabled = true;
-                _btnCamera.Text = "تشغيل الكاميرا";
-                return;
+                _frameTimer.Start();
+                _btnCamera.Text = "إيقاف الكاميرا";
+                AppTheme.ApplyDangerButton(_btnCamera);
+                _btnRecord.Enabled = true;
+
+                if (isAiConnected)
+                    _videoPlayer.SetStatus("✅ الكاميرا والذكاء الاصطناعي يعملان");
+                else
+                    _videoPlayer.SetStatus("⚠️ الكاميرا تعمل - الذكاء الاصطناعي غير متصل");
             }
-            
-            // *** الإصلاح الأساسي: التحقق من اتصال Python Server ***
-            _videoPlayer.SetStatus("جاري الاتصال بنظام الذكاء الاصطناعي...");
-            bool isAiConnected = await _poseDetector.CheckHealthAsync();
-            if (!isAiConnected)
-            {
-                // محاولة ثانية بعد 2 ثانية
-                await Task.Delay(2000);
-                isAiConnected = await _poseDetector.CheckHealthAsync();
-            }
-            
-            _btnCamera.Enabled = true;
-            _frameTimer.Start();
-            _btnCamera.Text = "إيقاف الكاميرا";
-            AppTheme.ApplyDangerButton(_btnCamera);
-            _btnRecord.Enabled = true;
-            
-            if (isAiConnected)
-                _videoPlayer.SetStatus("✅ الكاميرا والذكاء الاصطناعي يعملان");
             else
-                _videoPlayer.SetStatus("⚠️ الكاميرا تعمل - الذكاء الاصطناعي غير متصل");
-        }
-        else
-        {
-            if (_isRecording)
             {
-                BtnRecord_Click(sender, e); // Stop recording first
+                if (_isRecording)
+                {
+                    await BtnRecordClickAsync(sender, e); // إيقاف التسجيل أولاً
+                }
+
+                _frameTimer.Stop();
+                _capture.Release();
+                _capture = null;
+                _frameCounter = 0;
+                _videoPlayer.SetStatus("الكاميرا مغلقة");
+                _videoPlayer.UpdateFrame(null);
+                _btnCamera.Text = "تشغيل الكاميرا";
+                AppTheme.ApplySecondaryButton(_btnCamera);
+                _btnRecord.Enabled = false;
             }
-            
-            _frameTimer.Stop();
-            _capture.Release();
-            _capture = null;
-            _videoPlayer.SetStatus("الكاميرا مغلقة");
-            _videoPlayer.UpdateFrame(null);
-            _btnCamera.Text = "تشغيل الكاميرا";
-            AppTheme.ApplySecondaryButton(_btnCamera);
-            _btnRecord.Enabled = false;
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "خطأ في تشغيل/إيقاف الكاميرا");
+            MessageBox.Show("خطأ في الكاميرا:\n" + ex.Message, "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            _btnCamera.Enabled = true;
         }
     }
-    
-    private async void BtnRecord_Click(object sender, EventArgs e)
+
+    // ✅ [FIX-2] async Task بدلاً من async void
+    private async Task BtnRecordClickAsync(object? sender, EventArgs e)
     {
         try
         {
@@ -188,31 +217,34 @@ public partial class AnalysisForm : Form
                     MessageBox.Show("يرجى إضافة واختيار رياضي أولاً من قسم (الرياضيين)", "تنبيه", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
-                
+
                 if (!(_cmbMovement.SelectedItem is MovementType movement))
                 {
                     movement = MovementType.General;
                 }
-                
+
                 // Start Recording
                 _isRecording = true;
                 _frameCount = 0;
                 _btnRecord.Text = "إيقاف التسجيل";
                 AppTheme.ApplyDangerButton(_btnRecord);
-                
+
+                // ✅ [FIX-3] استخدام CurrentUser.Id بدلاً من Hardcoded 1
+                int createdBy = _authService?.CurrentUser?.Id ?? 1;
+
                 // 1. إنشاء الجلسة في قاعدة البيانات
                 _currentSession = new Session
                 {
                     AthleteId = athleteId,
                     MovementType = movement,
                     RecordedAt = DateTime.UtcNow,
-                    CreatedBy = 1 // يجب تغييره لمعرف المستخدم المسجل لاحقاً
+                    CreatedBy = createdBy
                 };
                 await _sessionRepo.AddAsync(_currentSession);
-                
+
                 // 2. أمر البايثون ببدء جلسة وتتبع السرعة
                 await _poseDetector.StartSessionAsync(_currentSession.Id);
-                
+
                 _videoPlayer.SetStatus("🔴 تسجيل...");
             }
             else
@@ -221,7 +253,7 @@ public partial class AnalysisForm : Form
                 _isRecording = false;
                 _btnRecord.Text = "بدء التسجيل";
                 AppTheme.ApplyPrimaryButton(_btnRecord);
-                
+
                 if (_currentSession != null)
                 {
                     // 3. إنهاء الجلسة في بايثون وجلب الملخص
@@ -230,24 +262,27 @@ public partial class AnalysisForm : Form
                     {
                         _currentSession.Score = summary.AverageScore;
                         await _sessionRepo.UpdateAsync(_currentSession);
-                        MessageBox.Show($"تم حفظ الجلسة بنجاح!\nالدرجة: {summary.AverageScore:F1}\nعدد الإطارات: {summary.FrameCount}");
+                        MessageBox.Show(
+                            $"تم حفظ الجلسة بنجاح!\nالدرجة: {summary.AverageScore:F1}\nعدد الإطارات: {summary.FrameCount}",
+                            "تم الحفظ", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     }
                     _currentSession = null;
                 }
-                
+
                 _videoPlayer.SetStatus("الكاميرا تعمل");
             }
         }
         catch (Exception ex)
         {
+            Log.Error(ex, "خطأ في بدء/إيقاف التسجيل");
             MessageBox.Show("حدث خطأ غير متوقع:\n" + ex.Message, "خطأ", MessageBoxButtons.OK, MessageBoxIcon.Error);
             _isRecording = false;
             _btnRecord.Text = "بدء التسجيل";
             AppTheme.ApplyPrimaryButton(_btnRecord);
         }
     }
-    
-    private void FrameTimer_Tick(object sender, EventArgs e)
+
+    private void FrameTimer_Tick(object? sender, EventArgs e)
     {
         if (_capture == null || !_capture.IsOpened()) return;
 
@@ -258,30 +293,35 @@ public partial class AnalysisForm : Form
         var liveBmp = BitmapConverter.ToBitmap(frame);
         _videoPlayer.UpdateFrame(liveBmp);
 
-        // ✅ إرسال للتحليل فقط إذا لم يكن هناك تحليل جارٍ (لا يُعطّل الفيديو)
+        // ✅ [FIX-4] Frame Skip — تخطي إطارات لتقليل الحمل على Python
+        _frameCounter++;
+        if (_frameCounter % PROCESS_EVERY_NTH != 0) return;
+
+        // ✅ إرسال للتحليل فقط إذا لم يكن هناك تحليل جارٍ
         if (_isProcessingFrame) return;
         _isProcessingFrame = true;
 
-        // نسخة منفصلة للتحليل في الخلفية
+        // ✅ [FIX-1] using var بدلاً من Clone() + Dispose يدوي — يضمن Dispose في كل الحالات
         var analysisBmp = (Bitmap)liveBmp.Clone();
         bool isRecordingSnapshot = _isRecording;
         int? sessionIdSnapshot = _isRecording && _currentSession != null ? _currentSession.Id : null;
 
         _ = Task.Run(async () =>
         {
+            // ✅ [FIX-1] using يضمن Dispose حتى لو حدث Exception
+            using var bmp = analysisBmp;
             try
             {
-                // *** تصغير الصورة إلى 480px قبل الإرسال لتقليل وقت التحليل ***
+                // تصغير الصورة إلى 480px قبل الإرسال لتقليل وقت التحليل
                 const int targetWidth = 480;
-                int targetHeight = analysisBmp.Height * targetWidth / analysisBmp.Width;
-                using var smallBmp = new Bitmap(analysisBmp, targetWidth, targetHeight);
-                analysisBmp.Dispose();
+                int targetHeight = bmp.Height * targetWidth / bmp.Width;
+                using var smallBmp = new Bitmap(bmp, targetWidth, targetHeight);
 
                 using var ms = new MemoryStream();
                 // جودة JPEG 70% — توازن بين الحجم والدقة
                 var jpegEncoder = System.Drawing.Imaging.ImageCodecInfo
                     .GetImageEncoders()
-                    .FirstOrDefault(e => e.FormatID == System.Drawing.Imaging.ImageFormat.Jpeg.Guid);
+                    .FirstOrDefault(enc => enc.FormatID == System.Drawing.Imaging.ImageFormat.Jpeg.Guid);
                 var encoderParams = new System.Drawing.Imaging.EncoderParameters(1);
                 encoderParams.Param[0] = new System.Drawing.Imaging.EncoderParameter(
                     System.Drawing.Imaging.Encoder.Quality, 70L);
@@ -334,24 +374,23 @@ public partial class AnalysisForm : Form
                     _isProcessingFrame = false;
                 });
             }
-            catch
+            catch (Exception ex)
             {
+                Log.Warning(ex, "خطأ في معالجة الإطار");
                 this.BeginInvoke(() => _isProcessingFrame = false);
-                analysisBmp?.Dispose();
+                // bmp يُغلق تلقائياً بفضل using
             }
         });
-
     }
 
-
-    private void InitializeComponent() {}
-
+    private void InitializeComponent() { }
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         if (_isRecording)
         {
-            BtnRecord_Click(this, EventArgs.Empty);
+            // إيقاف التسجيل عند الإغلاق بدون انتظار
+            _ = BtnRecordClickAsync(this, EventArgs.Empty);
         }
         _frameTimer?.Stop();
         _capture?.Release();

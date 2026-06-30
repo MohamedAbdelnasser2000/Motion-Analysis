@@ -8,7 +8,7 @@ import os
 class ServerConfig:
     # ---- Server ----
     host: str         = "127.0.0.1"
-    port: int         = 5000
+    port: int         = 8000
     workers: int      = 1
     reload: bool      = False
 
@@ -21,7 +21,7 @@ class ServerConfig:
     # ---- Performance ----
     max_image_size: int     = 1280    # بكسل (أقصر ضلع)
     jpeg_quality: int       = 85      # جودة الضغط
-    enable_gpu: bool        = False   # GPU غير مطلوب
+    enable_gpu: bool        = True    # تفعيل تسريع الرسوميات إن وجد
 
     # ---- Logging ----
     log_level: str          = "INFO"

@@ -4,7 +4,7 @@ using Serilog;
 namespace SportMotionAnalysis.Core.Services;
 
 /// <summary>
-/// يدير تشغيل وإيقاف Python FastAPI Server
+/// يدير تشغيل وإيقاف Python FastAPI Server مع مراقبة صحته وإعادة تشغيله تلقائياً.
 /// </summary>
 public class PoseServerManager : IDisposable
 {
@@ -12,24 +12,38 @@ public class PoseServerManager : IDisposable
     private readonly string _pythonDir;
     private readonly string _pythonExe;
     private readonly string _mainScript;
+    private readonly HttpClient _healthClient;
     private bool _isDisposed;
+
+    // ✅ Health Check تلقائي — يفحص كل 10 ثوانٍ ويعيد التشغيل عند الفشل
+    private System.Timers.Timer? _healthTimer;
+    private int _consecutiveFailures = 0;
+    private const int MAX_FAILURES = 3;
+    private const string HEALTH_URL = "http://127.0.0.1:8000/health";
+
+    /// <summary>حالة السيرفر — يُستخدم من MainForm لعرض مؤشر الحالة</summary>
+    public bool IsRunning => _pythonProcess != null && !_pythonProcess.HasExited;
+
+    /// <summary>حدث يُطلق عند إعادة التشغيل التلقائي</summary>
+    public event EventHandler? ServerRestarted;
 
     public PoseServerManager()
     {
+        _healthClient = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+
         // تحديد مسار المجلد الذي يحتوي على python_server
         var baseDir = AppDomain.CurrentDomain.BaseDirectory;
-        // افتراض مسار الإنتاج أو التطوير
         var srcDir = Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..", "..", "src", "python_server"));
-        
+
         if (!Directory.Exists(srcDir))
         {
             // fallback (إذا كان مجلد مضغوط)
-            srcDir = Path.Combine(baseDir, "python_server"); 
+            srcDir = Path.Combine(baseDir, "python_server");
         }
 
         _pythonDir = srcDir;
         _mainScript = Path.Combine(_pythonDir, "main.py");
-        
+
         // استخدام Virtual Environment إن وجد
         var venvPython = Path.Combine(_pythonDir, ".venv", "Scripts", "python.exe");
         _pythonExe = File.Exists(venvPython) ? venvPython : "python";
@@ -39,7 +53,7 @@ public class PoseServerManager : IDisposable
     {
         if (_pythonProcess != null && !_pythonProcess.HasExited)
         {
-            Log.Information("Python Server is already running.");
+            Log.Information("Python Server is already running (PID: {PID}).", _pythonProcess.Id);
             return;
         }
 
@@ -63,14 +77,21 @@ public class PoseServerManager : IDisposable
             };
 
             _pythonProcess = Process.Start(startInfo);
-            
+
             if (_pythonProcess != null)
             {
                 // التقاط السجلات في الخلفية
-                _ = Task.Run(() => ReadStream(_pythonProcess.StandardOutput, false));
-                _ = Task.Run(() => ReadStream(_pythonProcess.StandardError, true));
-                
-                Log.Information("Python Server started successfully with PID: {PID}", _pythonProcess.Id);
+                _ = Task.Run(() => ReadStream(_pythonProcess.StandardOutput, isError: false));
+                _ = Task.Run(() => ReadStream(_pythonProcess.StandardError, isError: true));
+
+                Log.Information("Python Server started (PID: {PID}). Waiting for readiness...", _pythonProcess.Id);
+
+                // ✅ بدء Health Check التلقائي بعد منح Python وقت للتهيئة
+                _ = Task.Run(async () =>
+                {
+                    await Task.Delay(3000); // انتظار 3 ثوانٍ ليبدأ uvicorn
+                    StartHealthMonitoring();
+                });
             }
         }
         catch (Exception ex)
@@ -79,8 +100,63 @@ public class PoseServerManager : IDisposable
         }
     }
 
+    /// <summary>
+    /// ✅ يبدأ مراقبة صحة السيرفر كل 10 ثوانٍ ويعيد تشغيله إذا توقف.
+    /// </summary>
+    private void StartHealthMonitoring()
+    {
+        _healthTimer?.Dispose();
+        _healthTimer = new System.Timers.Timer(10_000); // كل 10 ثوانٍ
+        _healthTimer.Elapsed += async (s, e) => await HealthCheckAsync();
+        _healthTimer.AutoReset = true;
+        _healthTimer.Start();
+        Log.Information("Health monitoring started (every 10s).");
+    }
+
+    private async Task HealthCheckAsync()
+    {
+        if (_isDisposed) return;
+
+        try
+        {
+            var response = await _healthClient.GetAsync(HEALTH_URL);
+            if (response.IsSuccessStatusCode)
+            {
+                if (_consecutiveFailures > 0)
+                    Log.Information("Python Server recovered after {Failures} failures.", _consecutiveFailures);
+                _consecutiveFailures = 0;
+            }
+            else
+            {
+                await HandleHealthFailureAsync();
+            }
+        }
+        catch
+        {
+            await HandleHealthFailureAsync();
+        }
+    }
+
+    private async Task HandleHealthFailureAsync()
+    {
+        _consecutiveFailures++;
+        Log.Warning("Python Server health check failed ({Count}/{Max}).", _consecutiveFailures, MAX_FAILURES);
+
+        if (_consecutiveFailures >= MAX_FAILURES)
+        {
+            Log.Warning("Max failures reached. Restarting Python Server...");
+            _consecutiveFailures = 0;
+            StopServer();
+            await Task.Delay(1000);
+            StartServer();
+            ServerRestarted?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
     public void StopServer()
     {
+        _healthTimer?.Stop();
+
         if (_pythonProcess != null && !_pythonProcess.HasExited)
         {
             try
@@ -110,20 +186,22 @@ public class PoseServerManager : IDisposable
                 var line = reader.ReadLine();
                 if (!string.IsNullOrEmpty(line))
                 {
-                    if (isError) Log.Warning("[Python Server] {Line}", line);
-                    else Log.Debug("[Python Server] {Line}", line);
+                    if (isError) Log.Warning("[Python] {Line}", line);
+                    else Log.Debug("[Python] {Line}", line);
                 }
             }
         }
-        catch { /* تجاهل الأخطاء أثناء القراءة (خاصة عند الإغلاق) */ }
+        catch { /* تجاهل الأخطاء أثناء الإغلاق */ }
     }
 
     public void Dispose()
     {
         if (!_isDisposed)
         {
-            StopServer();
             _isDisposed = true;
+            _healthTimer?.Dispose();
+            _healthClient.Dispose();
+            StopServer();
         }
     }
 }
