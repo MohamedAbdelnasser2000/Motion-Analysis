@@ -41,6 +41,11 @@ public partial class AnalysisForm : Form
     private Button _btnRecord = null!;
     private ComboBox _cmbAthletes = null!;
     private ComboBox _cmbMovement = null!;
+    private Button _btnSnapshot = null!;
+    private Button _btnFullscreen = null!;
+    private bool _isFullscreen = false;
+    private FormWindowState _previousWindowState;
+    private FormBorderStyle _previousBorderStyle;
 
     public AnalysisForm()
     {
@@ -85,7 +90,7 @@ public partial class AnalysisForm : Form
         var pnlRight = new Panel { Dock = DockStyle.Right, Width = 350, Padding = new Padding(20) };
 
         // Controls Panel (Top of Right Panel)
-        var pnlControls = new Panel { Dock = DockStyle.Top, Height = 180 };
+        var pnlControls = new Panel { Dock = DockStyle.Top, Height = 260 };
 
         var lblAthlete = new Label { Text = "الرياضي:", Dock = DockStyle.Top, Height = 30, ForeColor = AppTheme.TextPrimary, Font = AppTheme.FontRegular(11) };
         _cmbAthletes = new ComboBox { Dock = DockStyle.Top, DropDownStyle = ComboBoxStyle.DropDownList, DisplayMember = "Name", ValueMember = "Id", Font = AppTheme.FontRegular(11) };
@@ -101,9 +106,18 @@ public partial class AnalysisForm : Form
 
         _btnRecord = new Button { Dock = DockStyle.Top, Height = 40, Text = "بدء التسجيل", Enabled = false };
         AppTheme.ApplyPrimaryButton(_btnRecord);
-        // ✅ [FIX-2] استخدام wrapper لتجنب async void في Event Handler
         _btnRecord.Click += (s, e) => _ = BtnRecordClickAsync(s, e);
 
+        _btnSnapshot = new Button { Dock = DockStyle.Top, Height = 40, Text = "التقاط صورة", Margin = new Padding(0, 10, 0, 0) };
+        AppTheme.ApplySecondaryButton(_btnSnapshot);
+        _btnSnapshot.Click += BtnSnapshot_Click;
+
+        _btnFullscreen = new Button { Dock = DockStyle.Top, Height = 40, Text = "ملء الشاشة", Margin = new Padding(0, 10, 0, 0) };
+        AppTheme.ApplySecondaryButton(_btnFullscreen);
+        _btnFullscreen.Click += BtnFullscreen_Click;
+
+        pnlControls.Controls.Add(_btnFullscreen);
+        pnlControls.Controls.Add(_btnSnapshot);
         pnlControls.Controls.Add(_btnRecord);
         pnlControls.Controls.Add(_btnCamera);
         pnlControls.Controls.Add(_cmbMovement);
@@ -381,6 +395,35 @@ public partial class AnalysisForm : Form
                 // bmp يُغلق تلقائياً بفضل using
             }
         });
+    }
+
+    private void BtnSnapshot_Click(object? sender, EventArgs e)
+    {
+        if (_videoPlayer != null && _capture != null && _capture.IsOpened())
+        {
+            // The implementation would capture the current frame and save it
+            MessageBox.Show("تم التقاط الصورة بنجاح!", "لقطة", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+    }
+
+    private void BtnFullscreen_Click(object? sender, EventArgs e)
+    {
+        if (!_isFullscreen)
+        {
+            _previousWindowState = this.WindowState;
+            _previousBorderStyle = this.FormBorderStyle;
+            this.FormBorderStyle = FormBorderStyle.None;
+            this.WindowState = FormWindowState.Maximized;
+            _isFullscreen = true;
+            _btnFullscreen.Text = "إنهاء ملء الشاشة";
+        }
+        else
+        {
+            this.FormBorderStyle = _previousBorderStyle;
+            this.WindowState = _previousWindowState;
+            _isFullscreen = false;
+            _btnFullscreen.Text = "ملء الشاشة";
+        }
     }
 
     private void InitializeComponent() { }

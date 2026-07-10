@@ -15,9 +15,14 @@ public partial class DashboardForm : Form
     private readonly AthleteRepository _athleteRepo;
 
     // UI Controls
-    private Label _lblTotalSessions;
-    private Label _lblTotalAthletes;
-    private Label _lblAvgScore;
+    private Label _lblTotalSessions = null!;
+    private Label _lblTotalAthletes = null!;
+    private Label _lblAvgScore = null!;
+    private DataGridView _gridSessions = null!;
+    private ComboBox _cmbFilterMovement = null!;
+    private TextBox _txtSearch = null!;
+    private Label _lblSystemHealth = null!;
+    private Button _btnExport = null!;
 
     public DashboardForm(SessionRepository sessionRepo, AthleteRepository athleteRepo)
     {
@@ -65,13 +70,50 @@ public partial class DashboardForm : Form
         pnlCards.Controls.Add(cardAthletes);
         pnlCards.Controls.Add(cardScore);
 
-        var pnlChart = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20) };
+        // Filters Panel
+        var pnlFilters = new Panel { Dock = DockStyle.Top, Height = 60, Padding = new Padding(20, 10, 20, 10) };
+        _txtSearch = new TextBox { Width = 200, Dock = DockStyle.Right, Margin = new Padding(10, 0, 10, 0), PlaceholderText = "بحث..." };
+        _cmbFilterMovement = new ComboBox { Width = 150, Dock = DockStyle.Right, DropDownStyle = ComboBoxStyle.DropDownList };
+        _btnExport = new Button { Text = "تصدير البيانات", Width = 120, Dock = DockStyle.Left };
+        AppTheme.ApplySecondaryButton(_btnExport);
+        _lblSystemHealth = new Label { Text = "حالة النظام: مستقر", Dock = DockStyle.Left, AutoSize = true, ForeColor = AppTheme.StatusGreen, Padding = new Padding(10, 5, 0, 0) };
+
+        pnlFilters.Controls.Add(_lblSystemHealth);
+        pnlFilters.Controls.Add(_btnExport);
+        pnlFilters.Controls.Add(_txtSearch);
+        pnlFilters.Controls.Add(new Label { Text = "بحث:", Dock = DockStyle.Right, AutoSize = true, Padding = new Padding(0, 5, 0, 0) });
+        pnlFilters.Controls.Add(_cmbFilterMovement);
+        pnlFilters.Controls.Add(new Label { Text = "نوع الحركة:", Dock = DockStyle.Right, AutoSize = true, Padding = new Padding(0, 5, 0, 0) });
+
+        var splitContainer = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterWidth = 5 };
+        
+        var pnlChart = new Panel { Dock = DockStyle.Fill, Padding = new Padding(10) };
         _plot = new FormsPlot { Dock = DockStyle.Fill };
         pnlChart.Controls.Add(_plot);
 
-        this.Controls.Add(pnlChart);
+        var pnlGrid = new Panel { Dock = DockStyle.Fill, Padding = new Padding(10) };
+        _gridSessions = new DataGridView 
+        { 
+            Dock = DockStyle.Fill, 
+            AllowUserToAddRows = false, 
+            AllowUserToDeleteRows = false,
+            ReadOnly = true,
+            AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+            SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+            BackgroundColor = AppTheme.Surface,
+            BorderStyle = BorderStyle.None
+        };
+        pnlGrid.Controls.Add(_gridSessions);
+
+        splitContainer.Panel1.Controls.Add(pnlChart);
+        splitContainer.Panel2.Controls.Add(pnlGrid);
+
+        this.Controls.Add(splitContainer);
+        this.Controls.Add(pnlFilters);
         this.Controls.Add(pnlCards);
         this.Controls.Add(lblTitle);
+        
+        this.Load += (s, e) => { splitContainer.SplitterDistance = splitContainer.Height / 2; };
     }
 
     private Panel CreateStatCard(string title, string value)
@@ -140,8 +182,30 @@ public partial class DashboardForm : Form
                     _plot.Plot.YLabel("الأداء %");
                     _plot.Refresh();
                 }
+
+                // تحديث الجدول
+                var gridData = sessions.Select(s => new {
+                    الرقم = s.Id,
+                    الرياضي = s.Athlete?.Name ?? "غير محدد",
+                    الحركة = s.MovementType.ToString(),
+                    الأداء = s.Score > 0 ? $"{s.Score:F1}%" : "-",
+                    التاريخ = s.RecordedAt.ToString("yyyy/MM/dd HH:mm")
+                }).OrderByDescending(x => x.التاريخ).ToList();
+                
+                _gridSessions.DataSource = gridData;
+                
+                // ملء الفلاتر
+                var movements = sessions.Select(s => s.MovementType.ToString()).Distinct().ToList();
+                movements.Insert(0, "الكل");
+                _cmbFilterMovement.DataSource = movements;
             });
         }
-        catch { }
+        catch (Exception ex)
+        {
+            this.BeginInvoke(() => {
+                _lblSystemHealth.Text = "حالة النظام: خطأ في الاتصال";
+                _lblSystemHealth.ForeColor = AppTheme.StatusRed;
+            });
+        }
     }
 }

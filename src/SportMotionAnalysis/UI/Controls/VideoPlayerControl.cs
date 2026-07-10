@@ -30,10 +30,77 @@ public class VideoPlayerControl : Control
     // حدود الصورة الفعلية داخل الـ control (يُحدَّث مع كل رسمة)
     private Rectangle _imageRect = Rectangle.Empty;
 
+    private float _zoomFactor = 1.0f;
+    private PointF _panOffset = new PointF(0, 0);
+    private bool _isDragging = false;
+    private Point _lastMousePos;
+
     public VideoPlayerControl()
     {
         this.DoubleBuffered = true;
         this.BackColor = Color.Black;
+        this.Cursor = Cursors.Default;
+    }
+
+    protected override void OnMouseWheel(MouseEventArgs e)
+    {
+        base.OnMouseWheel(e);
+        float oldZoom = _zoomFactor;
+        
+        if (e.Delta > 0)
+            _zoomFactor = Math.Min(_zoomFactor * 1.2f, 10.0f); // Max zoom 10x
+        else
+            _zoomFactor = Math.Max(_zoomFactor / 1.2f, 1.0f);  // Min zoom 1x
+
+        if (_zoomFactor == 1.0f)
+        {
+            _panOffset = new PointF(0, 0); // Reset pan if zoomed out completely
+        }
+        else
+        {
+            // Center zoom on mouse position
+            float zoomRatio = _zoomFactor / oldZoom;
+            float mouseX = e.X - (this.Width / 2f);
+            float mouseY = e.Y - (this.Height / 2f);
+            
+            _panOffset.X = mouseX - (mouseX - _panOffset.X) * zoomRatio;
+            _panOffset.Y = mouseY - (mouseY - _panOffset.Y) * zoomRatio;
+        }
+        
+        this.Invalidate();
+    }
+
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        base.OnMouseDown(e);
+        if (e.Button == MouseButtons.Left && _zoomFactor > 1.0f)
+        {
+            _isDragging = true;
+            _lastMousePos = e.Location;
+            this.Cursor = Cursors.SizeAll;
+        }
+    }
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        if (_isDragging)
+        {
+            _panOffset.X += (e.X - _lastMousePos.X);
+            _panOffset.Y += (e.Y - _lastMousePos.Y);
+            _lastMousePos = e.Location;
+            this.Invalidate();
+        }
+    }
+
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        base.OnMouseUp(e);
+        if (e.Button == MouseButtons.Left)
+        {
+            _isDragging = false;
+            this.Cursor = Cursors.Default;
+        }
     }
 
     // تم إزالة مؤقت Lerp لأن التحديث السريع يمنع التأخير
@@ -133,8 +200,8 @@ public class VideoPlayerControl : Control
             {
                 drawH = this.Height;
                 drawW = (int)(drawH * aspect);
-                drawY = 0;
                 drawX = (this.Width - drawW) / 2;
+                drawY = 0;
             }
             else
             {
@@ -144,24 +211,31 @@ public class VideoPlayerControl : Control
                 drawY = (this.Height - drawH) / 2;
             }
 
+            // Apply Zoom and Pan transformations
+            g.TranslateTransform(this.Width / 2f + _panOffset.X, this.Height / 2f + _panOffset.Y);
+            g.ScaleTransform(_zoomFactor, _zoomFactor);
+            g.TranslateTransform(-this.Width / 2f, -this.Height / 2f);
+
             _imageRect = new Rectangle(drawX, drawY, drawW, drawH);
 
             g.InterpolationMode = InterpolationMode.Low;
             g.DrawImage(_currentFrame, drawX, drawY, drawW, drawH);
 
+            // رسم الهيكل فوق الصورة بالإحداثيات الصحيحة
+            DrawSkeleton(g, drawX, drawY, drawW, drawH);
+
+            // Reset transform for UI elements
+            g.ResetTransform();
+            
             // رسم الحالة في أسفل الصورة
             if (!string.IsNullOrEmpty(_statusText))
             {
                 var font = AppTheme.GetFont(10);
                 var statusSize = g.MeasureString(_statusText, font);
-                var statusRect = new RectangleF(drawX + 4, drawY + drawH - statusSize.Height - 4,
-                    drawW - 8, statusSize.Height + 4);
+                var statusRect = new RectangleF(10, this.Height - statusSize.Height - 10, statusSize.Width + 8, statusSize.Height + 4);
                 g.FillRectangle(new SolidBrush(Color.FromArgb(160, 0, 0, 0)), statusRect);
-                g.DrawString(_statusText, font, Brushes.White, statusRect.X + 2, statusRect.Y + 2);
+                g.DrawString(_statusText, font, Brushes.White, statusRect.X + 4, statusRect.Y + 2);
             }
-
-            // رسم الهيكل فوق الصورة بالإحداثيات الصحيحة
-            DrawSkeleton(g, drawX, drawY, drawW, drawH);
         }
         else
         {

@@ -24,7 +24,7 @@ public partial class VideoAnalysisForm : Form
     // UI Controls
     private VideoPlayerControl _videoPlayer = null!;
     private AnglePanelControl _anglePanel = null!;
-    private TimelineControl _timeline = null!;
+    private AdvancedTimelineControl _timeline = null!;
     
     private Button _btnOpen = null!;
     private Button _btnPlayPause = null!;
@@ -63,8 +63,8 @@ public partial class VideoAnalysisForm : Form
         // Control Bar
         var pnlControls = new Panel { Dock = DockStyle.Bottom, Height = 140, Padding = new Padding(10) };
         
-        _timeline = new TimelineControl { Dock = DockStyle.Top, Height = 60 };
-        _timeline.FrameSeek += (s, frameIdx) => SeekFrame(frameIdx);
+        _timeline = new AdvancedTimelineControl { Dock = DockStyle.Top, Height = 60 };
+        _timeline.FrameChanged += (s, frameIdx) => SeekFrame(frameIdx);
         
         var pnlButtons = new Panel { Dock = DockStyle.Top, Height = 50, Padding = new Padding(0, 10, 0, 0) };
         

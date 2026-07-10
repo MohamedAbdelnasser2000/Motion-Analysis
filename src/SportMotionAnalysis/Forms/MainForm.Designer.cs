@@ -3,6 +3,11 @@ namespace SportMotionAnalysis.Forms;
 partial class MainForm
 {
     private System.ComponentModel.IContainer components = null;
+    private System.Windows.Forms.MenuStrip menuStrip1;
+    private System.Windows.Forms.ToolStrip toolStrip1;
+    private System.Windows.Forms.StatusStrip statusStrip1;
+    private System.Windows.Forms.ToolStripStatusLabel statusLabelUser;
+    private System.Windows.Forms.ToolStripStatusLabel statusLabelReady;
 
     protected override void Dispose(bool disposing)
     {
@@ -26,8 +31,56 @@ partial class MainForm
         this.btnReports = new System.Windows.Forms.Button();
         this.btnAthletes = new System.Windows.Forms.Button();
         this.pnlContent = new System.Windows.Forms.Panel();
+        
+        this.menuStrip1 = new System.Windows.Forms.MenuStrip();
+        this.toolStrip1 = new System.Windows.Forms.ToolStrip();
+        this.statusStrip1 = new System.Windows.Forms.StatusStrip();
+        this.statusLabelReady = new System.Windows.Forms.ToolStripStatusLabel();
+        this.statusLabelUser = new System.Windows.Forms.ToolStripStatusLabel();
+        
         this.pnlSidebar.SuspendLayout();
+        this.statusStrip1.SuspendLayout();
         this.SuspendLayout();
+        //
+        // menuStrip1
+        //
+        this.menuStrip1.Location = new System.Drawing.Point(0, 0);
+        this.menuStrip1.Name = "menuStrip1";
+        this.menuStrip1.Size = new System.Drawing.Size(984, 24);
+        this.menuStrip1.TabIndex = 2;
+        this.menuStrip1.Text = "menuStrip1";
+        //
+        // toolStrip1
+        //
+        this.toolStrip1.Location = new System.Drawing.Point(0, 24);
+        this.toolStrip1.Name = "toolStrip1";
+        this.toolStrip1.Size = new System.Drawing.Size(984, 25);
+        this.toolStrip1.TabIndex = 3;
+        this.toolStrip1.Text = "toolStrip1";
+        //
+        // statusStrip1
+        //
+        this.statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.statusLabelReady,
+            this.statusLabelUser});
+        this.statusStrip1.Location = new System.Drawing.Point(0, 539);
+        this.statusStrip1.Name = "statusStrip1";
+        this.statusStrip1.Size = new System.Drawing.Size(984, 22);
+        this.statusStrip1.TabIndex = 4;
+        this.statusStrip1.Text = "statusStrip1";
+        //
+        // statusLabelReady
+        //
+        this.statusLabelReady.Name = "statusLabelReady";
+        this.statusLabelReady.Size = new System.Drawing.Size(39, 17);
+        this.statusLabelReady.Text = "جاهز";
+        //
+        // statusLabelUser
+        //
+        this.statusLabelUser.Name = "statusLabelUser";
+        this.statusLabelUser.Size = new System.Drawing.Size(10, 17);
+        this.statusLabelUser.Text = " ";
+        // 
         // 
         // pnlSidebar
         // 
@@ -41,9 +94,9 @@ partial class MainForm
         this.pnlSidebar.Controls.Add(this.lblVersion);
         this.pnlSidebar.Controls.Add(this.lblUser);
         this.pnlSidebar.Dock = System.Windows.Forms.DockStyle.Right;
-        this.pnlSidebar.Location = new System.Drawing.Point(784, 0);
+        this.pnlSidebar.Location = new System.Drawing.Point(784, 49);
         this.pnlSidebar.Name = "pnlSidebar";
-        this.pnlSidebar.Size = new System.Drawing.Size(200, 561);
+        this.pnlSidebar.Size = new System.Drawing.Size(200, 490);
         this.pnlSidebar.TabIndex = 0;
         // 
         // lblUser
@@ -140,9 +193,9 @@ partial class MainForm
         // pnlContent
         // 
         this.pnlContent.Dock = System.Windows.Forms.DockStyle.Fill;
-        this.pnlContent.Location = new System.Drawing.Point(0, 0);
+        this.pnlContent.Location = new System.Drawing.Point(0, 49);
         this.pnlContent.Name = "pnlContent";
-        this.pnlContent.Size = new System.Drawing.Size(784, 561);
+        this.pnlContent.Size = new System.Drawing.Size(784, 490);
         this.pnlContent.TabIndex = 1;
         // 
         // MainForm
@@ -152,6 +205,10 @@ partial class MainForm
         this.ClientSize = new System.Drawing.Size(984, 561);
         this.Controls.Add(this.pnlContent);
         this.Controls.Add(this.pnlSidebar);
+        this.Controls.Add(this.statusStrip1);
+        this.Controls.Add(this.toolStrip1);
+        this.Controls.Add(this.menuStrip1);
+        this.MainMenuStrip = this.menuStrip1;
         this.MinimumSize = new System.Drawing.Size(1000, 700);
         this.Name = "MainForm";
         this.RightToLeft = System.Windows.Forms.RightToLeft.Yes;
@@ -161,7 +218,10 @@ partial class MainForm
         this.Load += new System.EventHandler(this.MainForm_Load);
         this.pnlSidebar.ResumeLayout(false);
         this.pnlSidebar.PerformLayout();
+        this.statusStrip1.ResumeLayout(false);
+        this.statusStrip1.PerformLayout();
         this.ResumeLayout(false);
+        this.PerformLayout();
     }
 
     private System.Windows.Forms.Panel pnlSidebar;

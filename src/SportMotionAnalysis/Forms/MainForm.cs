@@ -23,6 +23,43 @@ public partial class MainForm : Form
         _authService = authService;
         _serviceProvider = serviceProvider;
         ApplyTheme();
+        SetupMenusAndToolbars();
+    }
+
+    private void SetupMenusAndToolbars()
+    {
+        // إعداد شريط القوائم
+        var fileMenu = new ToolStripMenuItem("ملف (&F)");
+        fileMenu.DropDownItems.Add(new ToolStripMenuItem("جديد", null, null, Keys.Control | Keys.N));
+        fileMenu.DropDownItems.Add(new ToolStripMenuItem("فتح...", null, null, Keys.Control | Keys.O));
+        fileMenu.DropDownItems.Add(new ToolStripSeparator());
+        fileMenu.DropDownItems.Add(new ToolStripMenuItem("حفظ", null, null, Keys.Control | Keys.S));
+        fileMenu.DropDownItems.Add(new ToolStripMenuItem("تصدير...", null, null, Keys.Control | Keys.E));
+        fileMenu.DropDownItems.Add(new ToolStripSeparator());
+        fileMenu.DropDownItems.Add(new ToolStripMenuItem("خروج", null, (s, e) => this.Close(), Keys.Alt | Keys.F4));
+
+        var editMenu = new ToolStripMenuItem("تحرير (&E)");
+        var viewMenu = new ToolStripMenuItem("عرض (&V)");
+        var toolsMenu = new ToolStripMenuItem("أدوات (&T)");
+        var helpMenu = new ToolStripMenuItem("مساعدة (&H)");
+
+        menuStrip1.Items.AddRange(new ToolStripItem[] { fileMenu, editMenu, viewMenu, toolsMenu, helpMenu });
+        menuStrip1.BackColor = AppTheme.PrimaryLight;
+        menuStrip1.ForeColor = AppTheme.TextLight;
+
+        // إعداد شريط الأدوات
+        toolStrip1.Items.Add(new ToolStripButton("جديد", null, null, "NewToolStripButton") { DisplayStyle = ToolStripItemDisplayStyle.Text });
+        toolStrip1.Items.Add(new ToolStripButton("فتح", null, null, "OpenToolStripButton") { DisplayStyle = ToolStripItemDisplayStyle.Text });
+        toolStrip1.Items.Add(new ToolStripButton("حفظ", null, null, "SaveToolStripButton") { DisplayStyle = ToolStripItemDisplayStyle.Text });
+        toolStrip1.Items.Add(new ToolStripSeparator());
+        toolStrip1.Items.Add(new ToolStripButton("أدوات التحليل", null, null, "ToolsToolStripButton") { DisplayStyle = ToolStripItemDisplayStyle.Text });
+        
+        toolStrip1.BackColor = AppTheme.Background;
+        toolStrip1.ForeColor = AppTheme.TextLight;
+
+        // إعداد شريط الحالة
+        statusStrip1.BackColor = AppTheme.Primary;
+        statusStrip1.ForeColor = AppTheme.TextLight;
     }
 
     private void ApplyTheme()
