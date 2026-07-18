@@ -2,19 +2,22 @@ using OpenCvSharp;
 using OpenCvSharp.Extensions;
 using System.ComponentModel;
 using System.IO;
+using Microsoft.Extensions.Options;
 using Serilog;
+using SportMotionAnalysis.Core.Configuration;
 using SportMotionAnalysis.Core.Interfaces;
 using SportMotionAnalysis.UI.Controls;
 using SportMotionAnalysis.UI.Themes;
 
 namespace SportMotionAnalysis.Forms;
 
-[DesignerCategory("Code")]
+
 public partial class VideoAnalysisForm : Form
 {
-    private readonly IPoseDetector _poseDetector;
+    private readonly IPoseDetector? _poseDetector;
+    private readonly AnalysisConfig _analysisCfg;
     private VideoCapture? _capture;
-    private System.Windows.Forms.Timer _playbackTimer;
+    private System.Windows.Forms.Timer? _playbackTimer;
     private bool _isPlaying = false;
     private bool _isProcessingFrame = false;
     
@@ -22,25 +25,26 @@ public partial class VideoAnalysisForm : Form
     private double _currentSpeed = 1.0;
     
     // UI Controls
-    private VideoPlayerControl _videoPlayer = null!;
-    private AnglePanelControl _anglePanel = null!;
-    private AdvancedTimelineControl _timeline = null!;
+    private VideoPlayerControl? _videoPlayer;
+    private AnglePanelControl? _anglePanel;
+    private AdvancedTimelineControl? _timeline;
     
-    private Button _btnOpen = null!;
-    private Button _btnPlayPause = null!;
-    private Button _btnPrevFrame = null!;
-    private Button _btnNextFrame = null!;
-    private ComboBox _cmbSpeed = null!;
-    private Label _lblStatus = null!;
+    private Button? _btnOpen;
+    private Button? _btnPlayPause;
+    private Button? _btnPrevFrame;
+    private Button? _btnNextFrame;
+    private ComboBox? _cmbSpeed;
+    private Label? _lblStatus;
     
     public VideoAnalysisForm()
     {
         InitializeComponent();
     }
 
-    public VideoAnalysisForm(IPoseDetector poseDetector)
+    public VideoAnalysisForm(IPoseDetector poseDetector, IOptions<AnalysisConfig> analysisOptions)
     {
         _poseDetector = poseDetector;
+        _analysisCfg = analysisOptions.Value;
         InitializeComponent();
         SetupUI();
         
@@ -50,72 +54,80 @@ public partial class VideoAnalysisForm : Form
 
     private void SetupUI()
     {
-        this.Text = "تحليل مقاطع الفيديو المسجلة";
+        this.Text = "Video Analysis — KINEMATIX PRO";
         this.Size = new System.Drawing.Size(1200, 800);
         this.BackColor = AppTheme.Background;
-        this.RightToLeft = RightToLeft.Yes;
-        this.RightToLeftLayout = true;
+        this.RightToLeft = RightToLeft.No; // Enforce LTR for consistent UI
+
+        var pnlMain = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16) };
         
-        // Video Panel
-        var pnlVideo = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20) };
+        var pnlVideoWrapper = new GlassCardPanel { Dock = DockStyle.Fill, Padding = new Padding(4) };
         _videoPlayer = new VideoPlayerControl { Dock = DockStyle.Fill };
+        pnlVideoWrapper.Controls.Add(_videoPlayer);
         
-        // Control Bar
-        var pnlControls = new Panel { Dock = DockStyle.Bottom, Height = 140, Padding = new Padding(10) };
+        var pnlControls = new GlassCardPanel { Dock = DockStyle.Bottom, Height = 130, Margin = new Padding(0, 16, 0, 0) };
         
         _timeline = new AdvancedTimelineControl { Dock = DockStyle.Top, Height = 60 };
         _timeline.FrameChanged += (s, frameIdx) => SeekFrame(frameIdx);
         
-        var pnlButtons = new Panel { Dock = DockStyle.Top, Height = 50, Padding = new Padding(0, 10, 0, 0) };
+        var pnlButtons = new Panel { Dock = DockStyle.Top, Height = 60, Padding = new Padding(0, 10, 0, 0) };
         
-        _btnOpen = new Button { Text = "فتح فيديو", Width = 100, Height = 40, Dock = DockStyle.Right };
-        AppTheme.ApplySecondaryButton(_btnOpen);
+        _btnOpen = new Button { Text = "Open Video", Width = 120, Height = 40, Dock = DockStyle.Left, FlatStyle = FlatStyle.Flat, BackColor = AppTheme.PrimaryContainer, ForeColor = AppTheme.OnPrimary, Font = AppTheme.FontBold() };
+        _btnOpen.FlatAppearance.BorderSize = 0;
         _btnOpen.Click += BtnOpen_Click;
         
-        _btnPlayPause = new Button { Text = "تشغيل", Width = 100, Height = 40, Dock = DockStyle.Right, Enabled = false, Margin = new Padding(10, 0, 10, 0) };
-        AppTheme.ApplySuccessButton(_btnPlayPause);
+        _btnPlayPause = new Button { Text = "Play", Width = 100, Height = 40, Dock = DockStyle.Left, Enabled = false, Margin = new Padding(10, 0, 0, 0), FlatStyle = FlatStyle.Flat, BackColor = AppTheme.Secondary, ForeColor = AppTheme.OnSecondary, Font = AppTheme.FontBold() };
+        _btnPlayPause.FlatAppearance.BorderSize = 0;
         _btnPlayPause.Click += BtnPlayPause_Click;
 
-        _btnPrevFrame = new Button { Text = "إطار سابق", Width = 90, Height = 40, Dock = DockStyle.Right, Enabled = false, Margin = new Padding(5, 0, 0, 0) };
-        AppTheme.ApplySecondaryButton(_btnPrevFrame);
+        _btnPrevFrame = new Button { Text = "< Step", Width = 80, Height = 40, Dock = DockStyle.Left, Enabled = false, Margin = new Padding(5, 0, 0, 0), FlatStyle = FlatStyle.Flat, BackColor = AppTheme.SurfaceContainerHighest, ForeColor = AppTheme.OnSurface };
+        _btnPrevFrame.FlatAppearance.BorderSize = 0;
         _btnPrevFrame.Click += (s, e) => StepFrame(-1);
 
-        _btnNextFrame = new Button { Text = "إطار تالي", Width = 90, Height = 40, Dock = DockStyle.Right, Enabled = false, Margin = new Padding(10, 0, 0, 0) };
-        AppTheme.ApplySecondaryButton(_btnNextFrame);
+        _btnNextFrame = new Button { Text = "Step >", Width = 80, Height = 40, Dock = DockStyle.Left, Enabled = false, Margin = new Padding(5, 0, 0, 0), FlatStyle = FlatStyle.Flat, BackColor = AppTheme.SurfaceContainerHighest, ForeColor = AppTheme.OnSurface };
+        _btnNextFrame.FlatAppearance.BorderSize = 0;
         _btnNextFrame.Click += (s, e) => StepFrame(1);
 
-        var lblSpeed = new Label { Text = "السرعة:", Width = 50, Height = 40, Dock = DockStyle.Right, TextAlign = System.Drawing.ContentAlignment.MiddleCenter, ForeColor = AppTheme.TextPrimary };
+        _lblStatus = new Label { Text = "Ready", AutoSize = true, Dock = DockStyle.Right, TextAlign = System.Drawing.ContentAlignment.MiddleRight, ForeColor = AppTheme.OnSurfaceVariant, Padding = new Padding(0, 10, 0, 0) };
+
+        var lblSpeed = new Label { Text = "Speed:", Width = 50, Height = 40, Dock = DockStyle.Right, TextAlign = System.Drawing.ContentAlignment.MiddleCenter, ForeColor = AppTheme.OnSurface };
         _cmbSpeed = new ComboBox { Width = 80, DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Right, Margin = new Padding(0, 8, 20, 0) };
         _cmbSpeed.Items.AddRange(new object[] { "0.25x", "0.5x", "1.0x", "1.5x", "2.0x" });
         _cmbSpeed.SelectedIndex = 2; // Default 1.0x
         _cmbSpeed.SelectedIndexChanged += CmbSpeed_SelectedIndexChanged;
 
-        _lblStatus = new Label { Text = "جاهز", AutoSize = true, Dock = DockStyle.Left, TextAlign = System.Drawing.ContentAlignment.MiddleLeft, ForeColor = AppTheme.TextSecondary };
-
-        pnlButtons.Controls.Add(_lblStatus);
         pnlButtons.Controls.Add(_cmbSpeed);
         pnlButtons.Controls.Add(lblSpeed);
+        pnlButtons.Controls.Add(_lblStatus);
+        
+        pnlButtons.Controls.Add(new Panel { Dock = DockStyle.Left, Width = 10 });
         pnlButtons.Controls.Add(_btnNextFrame);
+        pnlButtons.Controls.Add(new Panel { Dock = DockStyle.Left, Width = 5 });
         pnlButtons.Controls.Add(_btnPrevFrame);
+        pnlButtons.Controls.Add(new Panel { Dock = DockStyle.Left, Width = 10 });
         pnlButtons.Controls.Add(_btnPlayPause);
         pnlButtons.Controls.Add(_btnOpen);
         
         pnlControls.Controls.Add(pnlButtons);
         pnlControls.Controls.Add(_timeline);
         
-        pnlVideo.Controls.Add(_videoPlayer);
-        pnlVideo.Controls.Add(pnlControls);
+        pnlMain.Controls.Add(pnlVideoWrapper);
+        pnlMain.Controls.Add(new Panel { Dock = DockStyle.Bottom, Height = 16 });
+        pnlMain.Controls.Add(pnlControls);
         
         // Right Panel (Angles)
-        var pnlRight = new Panel { Dock = DockStyle.Right, Width = 350, Padding = new Padding(20) };
+        var pnlRight = new GlassCardPanel { Dock = DockStyle.Right, Width = 350, Margin = new Padding(16) };
         _anglePanel = new AnglePanelControl { Dock = DockStyle.Fill };
-        pnlRight.Controls.Add(_anglePanel);
         
-        this.Controls.Add(pnlVideo);
+        var lblAngles = new Label { Text = "JOINT ANGLES", Dock = DockStyle.Top, Height = 30, ForeColor = AppTheme.Primary, Font = AppTheme.FontLabel() };
+        pnlRight.Controls.Add(_anglePanel);
+        pnlRight.Controls.Add(lblAngles);
+        
+        this.Controls.Add(pnlMain);
         this.Controls.Add(pnlRight);
     }
 
-    private void BtnOpen_Click(object sender, EventArgs e)
+    private void BtnOpen_Click(object? sender, EventArgs e)
     {
         using var ofd = new OpenFileDialog { Filter = "Video Files|*.mp4;*.avi;*.mov" };
         if (ofd.ShowDialog() == DialogResult.OK)
@@ -162,7 +174,7 @@ public partial class VideoAnalysisForm : Form
         }
     }
 
-    private void CmbSpeed_SelectedIndexChanged(object sender, EventArgs e)
+    private void CmbSpeed_SelectedIndexChanged(object? sender, EventArgs e)
     {
         if (_cmbSpeed.SelectedItem is string speedStr)
         {
@@ -185,7 +197,7 @@ public partial class VideoAnalysisForm : Form
         }
     }
 
-    private void BtnPlayPause_Click(object sender, EventArgs e)
+    private void BtnPlayPause_Click(object? sender, EventArgs e)
     {
         _isPlaying = !_isPlaying;
         if (_isPlaying)
@@ -227,7 +239,7 @@ public partial class VideoAnalysisForm : Form
         _ = ProcessNextFrameAsync();
     }
 
-    private void PlaybackTimer_Tick(object sender, EventArgs e)
+    private void PlaybackTimer_Tick(object? sender, EventArgs e)
     {
         if (!_isPlaying || _capture == null) return;
         
@@ -272,7 +284,7 @@ public partial class VideoAnalysisForm : Form
                     using var ms = new MemoryStream();
                     
                     // تصغير سريع للتحليل
-                    const int targetWidth = 480;
+                    int targetWidth = _analysisCfg.ResizeWidth;
                     int targetHeight = bmp.Height * targetWidth / bmp.Width;
                     using var smallBmp = new Bitmap(bmp, targetWidth, targetHeight);
                     

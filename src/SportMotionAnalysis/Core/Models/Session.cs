@@ -49,4 +49,7 @@ public class Session
     public virtual User Creator { get; set; } = null!;
     public virtual ICollection<PoseFrame> PoseFrames { get; set; } = new List<PoseFrame>();
     public virtual ICollection<JointAngle> JointAngles { get; set; } = new List<JointAngle>();
+    public virtual ICollection<MovementPhase> MovementPhases { get; set; } = new List<MovementPhase>();
+    public virtual SymmetryResult? SymmetryResult { get; set; }
+    public virtual ICollection<CenterOfMassData> CenterOfMassData { get; set; } = new List<CenterOfMassData>();
 }

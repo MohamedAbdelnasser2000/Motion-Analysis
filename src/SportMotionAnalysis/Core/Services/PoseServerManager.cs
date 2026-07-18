@@ -1,5 +1,8 @@
 using System.Diagnostics;
+using Microsoft.Extensions.Options;
 using Serilog;
+using SportMotionAnalysis.Core.Configuration;
+using SportMotionAnalysis.Core.Models;
 
 namespace SportMotionAnalysis.Core.Services;
 
@@ -13,36 +16,60 @@ public class PoseServerManager : IDisposable
     private readonly string _pythonExe;
     private readonly string _mainScript;
     private readonly HttpClient _healthClient;
+    private readonly string _healthUrl;
     private bool _isDisposed;
+    private readonly AppRuntimeSettings _runtimeSettings;
 
     // ✅ Health Check تلقائي — يفحص كل 10 ثوانٍ ويعيد التشغيل عند الفشل
     private System.Timers.Timer? _healthTimer;
     private int _consecutiveFailures = 0;
-    private const int MAX_FAILURES = 3;
-    private const string HEALTH_URL = "http://127.0.0.1:8000/health";
-
+    private readonly PythonServerConfig _config;
     /// <summary>حالة السيرفر — يُستخدم من MainForm لعرض مؤشر الحالة</summary>
     public bool IsRunning => _pythonProcess != null && !_pythonProcess.HasExited;
 
     /// <summary>حدث يُطلق عند إعادة التشغيل التلقائي</summary>
     public event EventHandler? ServerRestarted;
 
-    public PoseServerManager()
+    public PoseServerManager(AppRuntimeSettings runtimeSettings, IOptions<PythonServerConfig> pythonOptions)
     {
+        _runtimeSettings = runtimeSettings;
+        _config = pythonOptions.Value;
         _healthClient = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
 
-        // تحديد مسار المجلد الذي يحتوي على python_server
+        // تحديد مسار المجلد الذي يحتوي على python_server من الإعدادات المشتركة
         var baseDir = AppDomain.CurrentDomain.BaseDirectory;
-        var srcDir = Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..", "..", "src", "python_server"));
-
-        if (!Directory.Exists(srcDir))
+        var configuredDir = runtimeSettings.PythonServerDirectory;
+        if (string.IsNullOrWhiteSpace(configuredDir))
         {
-            // fallback (إذا كان مجلد مضغوط)
-            srcDir = Path.Combine(baseDir, "python_server");
+            var dir = new DirectoryInfo(baseDir);
+            while (dir != null)
+            {
+                var srcPythonServer = Path.Combine(dir.FullName, "src", "python_server");
+                if (Directory.Exists(srcPythonServer))
+                {
+                    configuredDir = srcPythonServer;
+                    break;
+                }
+
+                var pythonServer = Path.Combine(dir.FullName, "python_server");
+                if (Directory.Exists(pythonServer))
+                {
+                    configuredDir = pythonServer;
+                    break;
+                }
+
+                dir = dir.Parent;
+            }
+
+            if (string.IsNullOrWhiteSpace(configuredDir))
+            {
+                configuredDir = Path.Combine(baseDir, "python_server");
+            }
         }
 
-        _pythonDir = srcDir;
+        _pythonDir = configuredDir;
         _mainScript = Path.Combine(_pythonDir, "main.py");
+        _healthUrl = $"{runtimeSettings.AiServerUrl.TrimEnd('/')}/health";
 
         // استخدام Virtual Environment إن وجد
         var venvPython = Path.Combine(_pythonDir, ".venv", "Scripts", "python.exe");
@@ -76,6 +103,16 @@ public class PoseServerManager : IDisposable
                 RedirectStandardError = true
             };
 
+            // Set POSE_SERVER_PORT environment variable based on configured AiServerUrl
+            if (Uri.TryCreate(_runtimeSettings.AiServerUrl, UriKind.Absolute, out var uri))
+            {
+                var port = uri.Port;
+                if (port > 0)
+                {
+                    startInfo.Environment["POSE_SERVER_PORT"] = port.ToString();
+                }
+            }
+
             _pythonProcess = Process.Start(startInfo);
 
             if (_pythonProcess != null)
@@ -106,11 +143,11 @@ public class PoseServerManager : IDisposable
     private void StartHealthMonitoring()
     {
         _healthTimer?.Dispose();
-        _healthTimer = new System.Timers.Timer(10_000); // كل 10 ثوانٍ
+        _healthTimer = new System.Timers.Timer(_config.HealthCheckIntervalMs);
         _healthTimer.Elapsed += async (s, e) => await HealthCheckAsync();
         _healthTimer.AutoReset = true;
         _healthTimer.Start();
-        Log.Information("Health monitoring started (every 10s).");
+        Log.Information("Health monitoring started (every {Ms}ms).", _config.HealthCheckIntervalMs);
     }
 
     private async Task HealthCheckAsync()
@@ -119,7 +156,7 @@ public class PoseServerManager : IDisposable
 
         try
         {
-            var response = await _healthClient.GetAsync(HEALTH_URL);
+            var response = await _healthClient.GetAsync(_healthUrl);
             if (response.IsSuccessStatusCode)
             {
                 if (_consecutiveFailures > 0)
@@ -140,9 +177,9 @@ public class PoseServerManager : IDisposable
     private async Task HandleHealthFailureAsync()
     {
         _consecutiveFailures++;
-        Log.Warning("Python Server health check failed ({Count}/{Max}).", _consecutiveFailures, MAX_FAILURES);
+        Log.Warning("Python Server health check failed ({Count}/{Max}).", _consecutiveFailures, _config.MaxRetries);
 
-        if (_consecutiveFailures >= MAX_FAILURES)
+        if (_consecutiveFailures >= _config.MaxRetries)
         {
             Log.Warning("Max failures reached. Restarting Python Server...");
             _consecutiveFailures = 0;

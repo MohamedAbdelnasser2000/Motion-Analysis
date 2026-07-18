@@ -5,7 +5,7 @@ using SportMotionAnalysis.Core.Enums;
 namespace SportMotionAnalysis.Data;
 
 /// <summary>
-/// EF Core DbContext — SQLite Database Context
+/// EF Core DbContext — SQL Server LocalDB Database Context
 /// يشمل: 9 Entities + Fluent API + Seed Data
 /// </summary>
 public class AppDbContext : DbContext
@@ -20,6 +20,10 @@ public class AppDbContext : DbContext
     public DbSet<ReferenceMovement> ReferenceMovements { get; set; }
     public DbSet<AppSetting>        AppSettings        { get; set; }
     public DbSet<ActivityLog>       ActivityLogs       { get; set; }
+    public DbSet<TrajectoryPoint>   TrajectoryPoints   { get; set; }
+    public DbSet<MovementPhase>     MovementPhases     { get; set; }
+    public DbSet<SymmetryResult>    SymmetryResults    { get; set; }
+    public DbSet<CenterOfMassData>  CenterOfMassData   { get; set; }
 
     // ==================== Constructor ====================
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
@@ -27,21 +31,16 @@ public class AppDbContext : DbContext
     // Parameterless constructor for migrations
     public AppDbContext()
     {
-        var folder = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "SportMotionAnalysis");
-        Directory.CreateDirectory(folder);
     }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         if (!optionsBuilder.IsConfigured)
         {
-            var folder = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "SportMotionAnalysis");
-            var dbPath = Path.Combine(folder, "sport_motion.db");
-            optionsBuilder.UseSqlite($"Data Source={dbPath}");
+            // Using LocalDB for SQL Server as a default development database
+            var connectionString = @"Server=(localdb)\mssqllocaldb;Database=SportMotionDb;Trusted_Connection=True;MultipleActiveResultSets=true;";
+            optionsBuilder.UseSqlServer(connectionString)
+                          .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
         }
     }
 
@@ -165,13 +164,50 @@ public class AppDbContext : DbContext
              .OnDelete(DeleteBehavior.Cascade);
         });
 
+        // ----- TrajectoryPoint -----
+        modelBuilder.Entity<TrajectoryPoint>(e =>
+        {
+            e.HasKey(t => t.Id);
+            e.HasIndex(t => new { t.SessionId, t.LandmarkId, t.Timestamp })
+             .HasDatabaseName("IX_Trajectory_Session_Landmark_Time");
+            e.HasIndex(t => t.SessionId);
+            e.HasOne(t => t.Session).WithMany().HasForeignKey(t => t.SessionId).OnDelete(DeleteBehavior.Cascade);
+        });
+        
+        // ----- MovementPhase -----
+        modelBuilder.Entity<MovementPhase>(e =>
+        {
+            e.HasKey(p => p.Id);
+            e.HasIndex(p => p.SessionId);
+            e.Property(p => p.PhaseName).HasMaxLength(50);
+            e.Property(p => p.PhaseNameAr).HasMaxLength(50);
+            e.HasOne(p => p.Session).WithMany().HasForeignKey(p => p.SessionId).OnDelete(DeleteBehavior.Cascade);
+        });
+        
+        // ----- SymmetryResult -----
+        modelBuilder.Entity<SymmetryResult>(e =>
+        {
+            e.HasKey(s => s.Id);
+            e.HasIndex(s => s.SessionId).IsUnique(); // نتيجة واحدة لكل جلسة
+            e.Property(s => s.Rating).HasMaxLength(100);
+            e.HasOne(s => s.Session).WithOne().HasForeignKey<SymmetryResult>(s => s.SessionId).OnDelete(DeleteBehavior.Cascade);
+        });
+        
+        // ----- CenterOfMassData -----
+        modelBuilder.Entity<CenterOfMassData>(e =>
+        {
+            e.HasKey(c => c.Id);
+            e.HasIndex(c => new { c.SessionId, c.Timestamp });
+            e.HasOne(c => c.Session).WithMany().HasForeignKey(c => c.SessionId).OnDelete(DeleteBehavior.Cascade);
+        });
+
         // ==================== Seed Data ====================
         SeedData(modelBuilder);
     }
 
     private static void SeedData(ModelBuilder modelBuilder)
     {
-        // Admin User (Password: Admin@123 — BCrypt هنا placeholder)
+        // Admin User (seed password uses a placeholder hash on first migration)
         modelBuilder.Entity<User>().HasData(new User
         {
             Id           = 1,
@@ -190,7 +226,7 @@ public class AppDbContext : DbContext
             new() { Key = AppSetting.Keys.Language,         Value = "ar",                         UpdatedAt = new DateTime(2026,1,1,0,0,0,DateTimeKind.Utc) },
             new() { Key = AppSetting.Keys.CameraIndex,      Value = "0",                          UpdatedAt = new DateTime(2026,1,1,0,0,0,DateTimeKind.Utc) },
             new() { Key = AppSetting.Keys.CameraResolution, Value = "640x480",                    UpdatedAt = new DateTime(2026,1,1,0,0,0,DateTimeKind.Utc) },
-            new() { Key = AppSetting.Keys.AiServerUrl,      Value = "http://localhost:5000",      UpdatedAt = new DateTime(2026,1,1,0,0,0,DateTimeKind.Utc) },
+            new() { Key = AppSetting.Keys.AiServerUrl,      Value = "http://127.0.0.1:8000",      UpdatedAt = new DateTime(2026,1,1,0,0,0,DateTimeKind.Utc) },
             new() { Key = AppSetting.Keys.ModelComplexity,  Value = "1",                          UpdatedAt = new DateTime(2026,1,1,0,0,0,DateTimeKind.Utc) },
             new() { Key = AppSetting.Keys.FrameSkip,        Value = "1",                          UpdatedAt = new DateTime(2026,1,1,0,0,0,DateTimeKind.Utc) },
             new() { Key = AppSetting.Keys.AlertSound,       Value = "true",                       UpdatedAt = new DateTime(2026,1,1,0,0,0,DateTimeKind.Utc) },

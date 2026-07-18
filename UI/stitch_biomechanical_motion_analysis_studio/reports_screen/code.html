@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>KINEMATIX PRO - Reports</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary-fixed-dim": "#adc6ff",
+                    "error-container": "#93000a",
+                    "on-secondary-fixed-variant": "#005236",
+                    "secondary-fixed": "#6ffbbe",
+                    "on-error-container": "#ffdad6",
+                    "primary-fixed": "#d8e2ff",
+                    "surface": "#0b1326",
+                    "on-primary-container": "#00285d",
+                    "secondary-container": "#00a572",
+                    "inverse-on-surface": "#283044",
+                    "outline": "#8c909f",
+                    "on-surface": "#dae2fd",
+                    "inverse-primary": "#005ac2",
+                    "tertiary-container": "#ca8100",
+                    "tertiary-fixed-dim": "#ffb95f",
+                    "on-surface-variant": "#c2c6d6",
+                    "on-secondary-fixed": "#002113",
+                    "on-primary-fixed-variant": "#004395",
+                    "on-error": "#690005",
+                    "on-tertiary": "#472a00",
+                    "surface-container": "#171f33",
+                    "background": "#0b1326",
+                    "tertiary-fixed": "#ffddb8",
+                    "primary": "#adc6ff",
+                    "surface-bright": "#31394d",
+                    "on-primary-fixed": "#001a42",
+                    "surface-dim": "#0b1326",
+                    "surface-container-low": "#131b2e",
+                    "on-background": "#dae2fd",
+                    "secondary": "#4edea3",
+                    "primary-container": "#4d8eff",
+                    "surface-tint": "#adc6ff",
+                    "secondary-fixed-dim": "#4edea3",
+                    "surface-container-highest": "#2d3449",
+                    "surface-container-high": "#222a3d",
+                    "on-primary": "#002e6a",
+                    "outline-variant": "#424754",
+                    "on-tertiary-fixed-variant": "#653e00",
+                    "surface-variant": "#2d3449",
+                    "surface-container-lowest": "#060e20",
+                    "on-secondary-container": "#00311f",
+                    "tertiary": "#ffb95f",
+                    "error": "#ffb4ab",
+                    "on-tertiary-fixed": "#2a1700",
+                    "inverse-surface": "#dae2fd",
+                    "on-secondary": "#003824",
+                    "on-tertiary-container": "#3e2400"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "gap-lg": "24px",
+                    "gap-xs": "4px",
+                    "gap-md": "16px",
+                    "sidebar-width": "240px",
+                    "sidebar-collapsed": "64px",
+                    "container-padding": "24px",
+                    "card-padding": "16px",
+                    "gap-sm": "8px"
+            },
+            "fontFamily": {
+                    "caption": ["Inter"],
+                    "subheading": ["Inter"],
+                    "body": ["Inter"],
+                    "label": ["Inter"],
+                    "display": ["Inter"],
+                    "headline": ["Inter"]
+            },
+            "fontSize": {
+                    "caption": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                    "subheading": ["18px", {"lineHeight": "26px", "fontWeight": "600"}],
+                    "body": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "display": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline": ["24px", {"lineHeight": "32px", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #0b1326;
+            color: #dae2fd;
+            overflow: hidden;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #171f33;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #424754;
+            border-radius: 10px;
+        }
+        .report-gradient {
+            background: linear-gradient(180deg, rgba(23, 31, 51, 1) 0%, rgba(11, 19, 38, 1) 100%);
+        }
+        .card-active {
+            border-left: 4px solid #4edea3;
+            background-color: #00a57220;
+        }
+    </style>
+</head>
+<body class="font-body text-body">
+<!-- TopNavBar -->
+<nav class="fixed top-0 z-50 flex justify-between items-center w-full px-container-padding h-16 bg-surface-container border-b border-outline-variant">
+<div class="flex items-center gap-lg">
+<span class="text-subheading font-subheading font-bold text-primary">KINEMATIX PRO</span>
+<div class="hidden md:flex gap-md">
+<a class="text-on-surface-variant font-label text-label hover:bg-surface-container-high transition-colors px-2 py-1" href="#">File</a>
+<a class="text-on-surface-variant font-label text-label hover:bg-surface-container-high transition-colors px-2 py-1" href="#">Edit</a>
+<a class="text-on-surface-variant font-label text-label hover:bg-surface-container-high transition-colors px-2 py-1" href="#">View</a>
+<a class="text-on-surface-variant font-label text-label hover:bg-surface-container-high transition-colors px-2 py-1" href="#">Tools</a>
+<a class="text-primary font-label text-label border-b-2 border-primary px-2 py-1" href="#">Help</a>
+</div>
+</div>
+<div class="flex items-center gap-md">
+<div class="bg-surface-container-high px-3 py-1.5 rounded flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body font-body text-on-surface w-48" placeholder="Search reports..." type="text"/>
+</div>
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary cursor-pointer active:opacity-80 p-2 hover:bg-surface-container-high transition-colors">file_open</span>
+<span class="material-symbols-outlined text-primary cursor-pointer active:opacity-80 p-2 hover:bg-surface-container-high transition-colors">save</span>
+<span class="material-symbols-outlined text-primary cursor-pointer active:opacity-80 p-2 hover:bg-surface-container-high transition-colors">videocam</span>
+<span class="material-symbols-outlined text-primary cursor-pointer active:opacity-80 p-2 hover:bg-surface-container-high transition-colors">settings</span>
+</div>
+</div>
+</nav>
+<!-- Layout Container -->
+<div class="flex h-screen pt-16 pb-8">
+<!-- SideNavBar (Left) - Session History -->
+<aside class="flex flex-col w-sidebar-width bg-surface-container-low border-r border-outline-variant z-40 overflow-hidden">
+<div class="p-card-padding border-b border-outline-variant">
+<h3 class="text-subheading font-subheading text-primary">Session History</h3>
+<p class="text-caption font-caption text-on-surface-variant opacity-70">Biomechanics Archive</p>
+</div>
+<div class="flex-1 overflow-y-auto custom-scrollbar">
+<!-- Report Items -->
+<div class="p-2 space-y-2">
+<div class="flex flex-col gap-sm p-card-padding cursor-pointer transition-all bg-secondary-container text-on-secondary-container font-bold border-l-4 border-secondary rounded-sm">
+<div class="flex justify-between items-start">
+<span class="text-label font-label">SPRINT_042</span>
+<span class="text-caption font-caption opacity-80">Today</span>
+</div>
+<div class="h-16 w-full bg-surface-container-highest rounded-sm flex items-center justify-center overflow-hidden">
+<img class="w-full h-full object-cover opacity-50" data-alt="A detailed digital wireframe of a human skeleton captured mid-sprint, highlighting skeletal joints in neon secondary green against a dark slate background, professional sports science visualization style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBrc-mgfULvSMKjvrEdPZ2FVsfhWbMHIeDLZ3k2g_zU5KlNxoHHG7ngwAFGPmNnro2pz3Uu9z8J87xYU_GzhztDiTOvEkN1a3pyBfEcJxwnLFGi7IxxLTpk1TyG-KD3yD04blCE6uyYVVrTTtyBCLMtwUyojTY-KbP0_sRHvOCHqT51B70gbxgyvq21S_bdM76ycWmDgj527t9sKEOm3rCYzqLnvD-003Uw-bGGQYz8M2xf1nEjFf-7-A"/>
+</div>
+<p class="text-caption font-caption">John Doe • GBR</p>
+</div>
+<div class="flex flex-col gap-sm p-card-padding cursor-pointer transition-all text-on-surface-variant hover:bg-surface-container-highest rounded-sm border-l-4 border-transparent">
+<div class="flex justify-between items-start">
+<span class="text-label font-label">JUMP_TEST_012</span>
+<span class="text-caption font-caption opacity-80">12 Oct</span>
+</div>
+<div class="h-16 w-full bg-surface-container-highest rounded-sm flex items-center justify-center overflow-hidden">
+<img class="w-full h-full object-cover opacity-30" data-alt="A digital heat map visualization of a vertical jump landing, showing pressure points and joint angles in sharp blue and green hues against a professional dark biomechanical interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDQboQeWtuq27-ViAEy8_M6dfc-80HDlxCeYs6OQfszRDwRfc1SV1RCfoaaNBM9xMpFkMCQ3IYGa-6MfKOEmJvJGOn-e9VVTws5dGEx4BZ0_HQuIlydtpgo5yZL03EnFQvRf-1nQi6OmIWUS9mb4j9V8J6uv3AHKPvPlWOyYFUcIMVwEpLOE6vNeHG3PxMOUejArQXGh3Q5MQWvPphAvRK1SGJAvuagW8xLnhXPVq_826FyOfJOzXRMsg"/>
+</div>
+<p class="text-caption font-caption">Sarah Miller • USA</p>
+</div>
+<div class="flex flex-col gap-sm p-card-padding cursor-pointer transition-all text-on-surface-variant hover:bg-surface-container-highest rounded-sm border-l-4 border-transparent">
+<div class="flex justify-between items-start">
+<span class="text-label font-label">GAIT_ANAL_88</span>
+<span class="text-caption font-caption opacity-80">09 Oct</span>
+</div>
+<div class="h-16 w-full bg-surface-container-highest rounded-sm flex items-center justify-center overflow-hidden">
+<img class="w-full h-full object-cover opacity-30" data-alt="A sequence of motion capture frames showing a walker with white skeletal markers tracked on a dark slate background, medical laboratory biomechanical style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDaiC43chwZCKc9fBO7Fc-GEpKEuFhZrwFjPreGp4E60sVPNBMniD3_-fQxR0zF0bPCpbiIPZU03XVzVT6YyNIM5csViOLpwTqiwuSAprdBbKsBu5t7NjPiocKYN7LJurCSVDG1I_NkdM-siMIIgfcaWkQSVNJpX-2WMaHBRUHvle-Sf1L7w39u1JzAs-Bkl3mecJw_CVVnsGj-Xj6ghZfRUAB1_SihIxUGOynUn7BS2304xjO0c5kNwg"/>
+</div>
+<p class="text-caption font-caption">Ahmed Hassan • EGY</p>
+</div>
+</div>
+</div>
+<div class="p-card-padding bg-surface-container-lowest border-t border-outline-variant">
+<div class="flex items-center gap-sm text-secondary">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+<span class="text-label font-label">Cloud Sync Active</span>
+</div>
+</div>
+</aside>
+<!-- Main Content (PDF Preview Panel) -->
+<main class="flex-1 bg-surface-container-lowest flex flex-col overflow-hidden">
+<!-- Header Section -->
+<header class="p-container-padding bg-surface-container flex justify-between items-end border-b border-outline-variant">
+<div class="space-y-1">
+<div class="flex items-center gap-md">
+<h1 class="text-display font-display text-on-surface">John Doe</h1>
+<span class="px-2 py-0.5 bg-secondary text-on-secondary text-label font-label rounded">PRO ATHLETE</span>
+</div>
+<div class="flex gap-lg">
+<p class="text-body font-body text-on-surface-variant">Report: <span class="text-on-surface">Sprint Performance #042</span></p>
+<p class="text-body font-body text-on-surface-variant">Date: <span class="text-on-surface">Oct 24, 2023 - 14:30</span></p>
+</div>
+</div>
+<div class="text-right">
+<div class="text-label font-label text-secondary mb-1">BIOMECHANICAL SCORE</div>
+<div class="text-[48px] font-bold text-primary leading-none">94.2</div>
+</div>
+</header>
+<!-- PDF Scroll Area -->
+<div class="flex-1 overflow-y-auto p-8 bg-surface-dim custom-scrollbar flex justify-center">
+<div class="w-full max-w-[850px] bg-surface-container p-12 shadow-2xl space-y-10 border border-outline-variant/30 min-h-[1200px]">
+<!-- PDF Header -->
+<div class="flex justify-between items-center border-b border-outline-variant pb-6">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 bg-primary text-on-primary flex items-center justify-center font-bold text-xl rounded">K</div>
+<div class="text-subheading font-subheading">KINEMATIX PERFORMANCE REPORT</div>
+</div>
+<div class="text-right text-caption font-caption text-on-surface-variant">
+                            Serial: KX-2023-A042<br/>
+                            Status: Validated
+                        </div>
+</div>
+<!-- Performance Chart Bento -->
+<div class="grid grid-cols-3 gap-md">
+<div class="col-span-2 bg-surface-container-high p-card-padding rounded-lg border border-outline-variant">
+<h4 class="text-label font-label text-primary mb-4 uppercase tracking-widest">Angular Velocity Distribution</h4>
+<div class="h-48 w-full relative">
+<img class="w-full h-full object-contain" data-alt="A professional line graph showing multi-colored biomechanical data curves, including velocity and acceleration on a dark technical background with a fine grid, cyan and lime color palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhVZNQgOr8nrio8Y00b9B4tIA7t7OU-mftO9UHH7U_Y2ByVF-naDWDuJALTM8oTRKE2-2u2CWFFAos4YEWqMHCmzqMGqrfb3uok4LqTPwcRUhO-0jKuCMvve1LC0Ha7fiPJnxV1C8nHHYvMa7kpu6QU-DL7K_2EOkrbx3bgNHa14YeuSzu_9pe0ZuQuPlTiX-3X3a9iqS3YZ6MIG7hJKmGhkYQPyOxHMbclZ3TO8RJI91Wc53jAjHqxQ"/>
+</div>
+</div>
+<div class="bg-surface-container-high p-card-padding rounded-lg border border-outline-variant">
+<h4 class="text-label font-label text-primary mb-4 uppercase tracking-widest">Stability Spider</h4>
+<div class="h-48 w-full">
+<img class="w-full h-full object-contain" data-alt="A complex spider chart (radar chart) visualizing six biomechanical metrics: Balance, Power, Agility, Symmetry, Reaction, and Force, with a glowing secondary green fill on a dark dashboard background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZ699wDVYRj-SW7nnMJXpwQ68kGS3czCh4kqulrEmUm_oHndn9pJgF8c1AVug4CCqP6snZHAoAU8kdzqFuiw_lsFPBuR-gz--NJGv0Z-h7g6L3jdShM3dM26tmVbhjGXJGs0IT_7yQJFa2m9zMjI48IFi-lv-TCgEjScE4gbR8LLUpRDuKEhaqNd8_BhBjD8i7ONhlNSSCGKNMJPi4J0OSZL0Z4WxSwU0k_CQeiAjquQYPXRWJbQZ6GA"/>
+</div>
+</div>
+</div>
+<!-- Data Tables Section -->
+<section class="space-y-4">
+<div class="flex justify-between items-center">
+<h4 class="text-subheading font-subheading border-l-4 border-secondary pl-3">Phase Metrics Analysis</h4>
+<div class="text-caption font-caption bg-surface-container-highest px-2 py-1">Metric: International SI Units</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full border-collapse">
+<thead>
+<tr class="bg-surface-container-highest">
+<th class="p-3 text-left font-label text-label border border-outline-variant">Metric / القياس</th>
+<th class="p-3 text-right font-label text-label border border-outline-variant">Phase 1 / المرحلة ١</th>
+<th class="p-3 text-right font-label text-label border border-outline-variant">Phase 2 / المرحلة ٢</th>
+<th class="p-3 text-right font-label text-label border border-outline-variant">Variance / التباين</th>
+</tr>
+</thead>
+<tbody>
+<tr class="hover:bg-surface-container-high">
+<td class="p-3 text-body font-body border border-outline-variant">Peak Force (N) / قوة الذروة</td>
+<td class="p-3 text-right text-body font-body border border-outline-variant">1,240</td>
+<td class="p-3 text-right text-body font-body border border-outline-variant">1,310</td>
+<td class="p-3 text-right text-body font-body text-secondary border border-outline-variant">+5.6%</td>
+</tr>
+<tr class="bg-surface-container-low/30 hover:bg-surface-container-high">
+<td class="p-3 text-body font-body border border-outline-variant">Joint Angle (°) / زاوية المفصل</td>
+<td class="p-3 text-right text-body font-body border border-outline-variant">142.5</td>
+<td class="p-3 text-right text-body font-body border border-outline-variant">139.8</td>
+<td class="p-3 text-right text-body font-body text-error border border-outline-variant">-1.8%</td>
+</tr>
+<tr class="hover:bg-surface-container-high">
+<td class="p-3 text-body font-body border border-outline-variant">Stride Length (m) / طول الخطوة</td>
+<td class="p-3 text-right text-body font-body border border-outline-variant">2.12</td>
+<td class="p-3 text-right text-body font-body border border-outline-variant">2.15</td>
+<td class="p-3 text-right text-body font-body text-secondary border border-outline-variant">+1.4%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Motion Frames -->
+<section class="space-y-4">
+<h4 class="text-subheading font-subheading border-l-4 border-secondary pl-3">Temporal Reconstruction</h4>
+<div class="grid grid-cols-4 gap-sm">
+<div class="aspect-video bg-surface-container-highest rounded overflow-hidden relative border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="Close-up of a professional athlete's foot strike captured at 120fps with biomechanical tracking lines on a dark indoor track background, high-contrast digital instrumentation style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB4aqdrH_fvOYE14Qp6U-Vy66pmYt2OWuJd-pf9ntFcVMz6mZGDjXEGwbuqq3Mt7zNt9900jkhc__j7gag6WGSUFRGkd0RXjwtlz_BV9biQQ1AecprEvmt5xghSTCqjLfDiUudFe-AeU9XRL1Cn6_sZzDjrWmjuQYtq01VEWZOW972018wDTlqNRfb0-JAE19PpoWg1DKd89gGV-IY8ckW2jpwtdzDsAWSCqccec1VSruTJxAXvilRE-A"/>
+<div class="absolute bottom-1 right-1 px-1 bg-black/60 text-[10px]">T+0.12s</div>
+</div>
+<div class="aspect-video bg-surface-container-highest rounded overflow-hidden relative border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="Mid-stride capture of a runner showing knee extension angles with overlaid numeric data in lime green, dark professional biomechanical lab setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAdcCE1kGN22sEmfAge_PooJnwCJkvYBesxBZWuj8D3-W_8DXew6nDVAeM7ttB0uSNRgHAZDoTa844PGe70QkV0FWyR7eKLwlww_5mSMrGliOrYIs83C1uZ6MqmYSm86pjNozXUUn9LpoZctTDn2wFqAnm4CuDeFIhI2loUOyhiKPN975phvRBrUkJSynOMDIMEOc7gBOw6nM5ul32ID0zd0ARWHLATL50gu4RXp_t_sh1F8y77lKxpmA"/>
+<div class="absolute bottom-1 right-1 px-1 bg-black/60 text-[10px]">T+0.28s</div>
+</div>
+<div class="aspect-video bg-surface-container-highest rounded overflow-hidden relative border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="Heel strike transition frame with velocity vectors displayed as blue arrows, sophisticated sports performance analysis visualization." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCg0WAXrvAi3fY04pZvZRwEM1GM-M2StN-kogprgO654dsWZ1xqADTjgkZ9lyq4bJaZWUHySmV2yeD8B71C6q6X1OhRcZlRYZbtDOOVZsXqq1M7cEVJBUJF4TGo8zplqjv0YJHHEGFk3n-DV3gL98B7EjOlWx0_4ls3m77B76KXQpYbLGVg4IsqG0eGdwAbrV3buwccFA_P3qFpRCgO0B7Luzpx1EwuGL2C2z8KBkP71dOr5fc4U3M6Gg"/>
+<div class="absolute bottom-1 right-1 px-1 bg-black/60 text-[10px]">T+0.42s</div>
+</div>
+<div class="aspect-video bg-surface-container-highest rounded overflow-hidden relative border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="Full body postural analysis frame with center of mass tracking, shown in a high-tech biomechanical interface with dark slate background and primary blue accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDo_AXmNLaoxrL4NE7LUNOceKe3QxOYfWx7wSZEme3tM0ChJBpxg9klePqolI2j8jY2RWlYk9qHVRcy7rr06C9VOtPy6DEngP9Q8UgwWebkfX1jGFwfaeGv8ptOcvn2CXvSH7eHPTwpI5it75S79HS1G5HKUJtKzVUGGWtCdZ7Az3ebOfsL1ZqiKAz6HY_E6IQdiJs_aA44ngDEVNvPkdDWTd5aneE8lr63A9RyBIp-jy9nQHLO5bGDMg"/>
+<div class="absolute bottom-1 right-1 px-1 bg-black/60 text-[10px]">T+0.55s</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+</main>
+<!-- Sidebar (Right) - Export & Options -->
+<aside class="w-64 bg-surface-container border-l border-outline-variant p-card-padding flex flex-col gap-lg z-40">
+<div>
+<h3 class="text-label font-label text-on-surface-variant uppercase tracking-widest mb-md">Export Report</h3>
+<div class="space-y-sm">
+<button class="w-full flex items-center justify-between p-3 bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant rounded-sm group transition-all">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-error">picture_as_pdf</span>
+<span class="text-body font-body">Export PDF</span>
+</div>
+<span class="material-symbols-outlined text-[18px] opacity-0 group-hover:opacity-100 transition-opacity">download</span>
+</button>
+<button class="w-full flex items-center justify-between p-3 bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant rounded-sm group transition-all">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary">table_view</span>
+<span class="text-body font-body">Excel (.xlsx)</span>
+</div>
+<span class="material-symbols-outlined text-[18px] opacity-0 group-hover:opacity-100 transition-opacity">download</span>
+</button>
+<button class="w-full flex items-center justify-between p-3 bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant rounded-sm group transition-all">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary">analytics</span>
+<span class="text-body font-body">CSV Dataset</span>
+</div>
+<span class="material-symbols-outlined text-[18px] opacity-0 group-hover:opacity-100 transition-opacity">download</span>
+</button>
+</div>
+</div>
+<div>
+<h3 class="text-label font-label text-on-surface-variant uppercase tracking-widest mb-md">Quick Actions</h3>
+<div class="grid grid-cols-2 gap-sm">
+<button class="flex flex-col items-center justify-center gap-xs p-card-padding bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant rounded-sm transition-all">
+<span class="material-symbols-outlined text-primary">print</span>
+<span class="text-caption font-caption">Print</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-xs p-card-padding bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant rounded-sm transition-all">
+<span class="material-symbols-outlined text-primary">share</span>
+<span class="text-caption font-caption">Share</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-xs p-card-padding bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant rounded-sm transition-all">
+<span class="material-symbols-outlined text-primary">mail</span>
+<span class="text-caption font-caption">Email</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-xs p-card-padding bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant rounded-sm transition-all">
+<span class="material-symbols-outlined text-primary">cloud_upload</span>
+<span class="text-caption font-caption">EHR Upload</span>
+</button>
+</div>
+</div>
+<div class="mt-auto">
+<div class="bg-primary-container/10 p-card-padding border border-primary/20 rounded-sm">
+<h4 class="text-label font-label text-primary mb-2">System Insights</h4>
+<p class="text-caption font-caption text-on-surface-variant leading-relaxed">
+                        John Doe's sprint performance shows a 12% improvement in force-velocity profile compared to July session.
+                    </p>
+</div>
+</div>
+</aside>
+</div>
+<!-- Footer / Status Bar -->
+<footer class="fixed bottom-0 w-full flex justify-between px-container-padding items-center z-50 bg-surface-container-lowest h-8 border-t border-outline-variant text-secondary text-caption font-caption">
+<div class="flex items-center gap-lg">
+<span>FPS: 120</span>
+<span>Memory: 4.2GB</span>
+<div class="flex items-center gap-xs">
+<span class="w-2 h-2 bg-secondary rounded-full animate-pulse"></span>
+<span>Camera: Connected</span>
+</div>
+<span>Server: Online</span>
+</div>
+<div class="flex items-center gap-lg">
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">System Logs</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Network Diagnostics</a>
+</div>
+</footer>
+<script>
+        // Micro-interactions for table sorting (Visual only for prototype)
+        document.querySelectorAll('th').forEach(header => {
+            header.classList.add('cursor-pointer', 'hover:bg-surface-container-high', 'transition-colors');
+            header.addEventListener('click', () => {
+                console.log('Sort triggered for: ' + header.innerText);
+            });
+        });
+
+        // Hover effect for PDF view
+        const pdfViewer = document.querySelector('.flex-1.overflow-y-auto.p-8');
+        pdfViewer.addEventListener('scroll', () => {
+            // Placeholder for scroll sync or page indicators
+        });
+    </script>
+</body></html>

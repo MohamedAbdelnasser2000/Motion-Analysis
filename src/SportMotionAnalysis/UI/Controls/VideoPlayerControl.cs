@@ -125,14 +125,19 @@ public class VideoPlayerControl : Control
         old?.Dispose();
     }
 
+    private CenterOfMassDto? _centerOfMass = null;
+    private Dictionary<int, List<TrajectoryPointDto>>? _trajectories = null;
+
     /// <summary>
     /// يُحدِّث قائمة نقاط الهيكل العظمي ويُعيد الرسم
     /// </summary>
-    public void UpdateSkeleton(List<PoseLandmark> landmarks)
+    public void UpdateSkeleton(List<PoseLandmark> landmarks, CenterOfMassDto? com = null, Dictionary<int, List<TrajectoryPointDto>>? trajectories = null)
     {
         if (landmarks != null && landmarks.Count >= 33)
         {
             _landmarks = landmarks; // تعيين الهدف فقط
+            _centerOfMass = com;
+            _trajectories = trajectories;
             _lastValidSkeletonTime = DateTime.UtcNow;
             
             // تهيئة أولية إذا كانت القائمة فارغة
@@ -292,6 +297,49 @@ public class VideoPlayerControl : Control
                 float r = 6f;
                 var brush = lm.Visibility > 0.7f ? jointBrush : lowConfBrush;
                 g.FillEllipse(brush, cx - r, cy - r, r * 2, r * 2);
+            }
+        }
+
+        // رسم مركز الثقل (Center of Mass)
+        if (_centerOfMass != null)
+        {
+            float cx = originX + _centerOfMass.X * width;
+            float cy = originY + _centerOfMass.Y * height;
+            float r = 8f;
+            
+            using var comBrush = new SolidBrush(Color.Yellow);
+            using var comPen = new Pen(Color.Red, 2f);
+            
+            g.FillEllipse(comBrush, cx - r, cy - r, r * 2, r * 2);
+            g.DrawEllipse(comPen, cx - r, cy - r, r * 2, r * 2);
+            
+            // رسم خط أفقي وعمودي خفيف حول مركز الثقل كعلامة تقاطع
+            using var crossPen = new Pen(Color.FromArgb(150, 255, 0, 0), 1f);
+            g.DrawLine(crossPen, cx - 15, cy, cx + 15, cy);
+            g.DrawLine(crossPen, cx, cy - 15, cx, cy + 15);
+        }
+
+        // رسم مسارات النقاط (Trajectories)
+        if (_trajectories != null)
+        {
+            using var trajPen = new Pen(Color.FromArgb(180, 255, 255, 0), 2f) { DashStyle = System.Drawing.Drawing2D.DashStyle.Dot };
+            foreach (var kvp in _trajectories)
+            {
+                var points = kvp.Value;
+                if (points.Count < 2) continue;
+                
+                for (int i = 1; i < points.Count; i++)
+                {
+                    var p1 = points[i - 1];
+                    var p2 = points[i];
+                    
+                    float x1 = originX + p1.X * width;
+                    float y1 = originY + p1.Y * height;
+                    float x2 = originX + p2.X * width;
+                    float y2 = originY + p2.Y * height;
+                    
+                    g.DrawLine(trajPen, x1, y1, x2, y2);
+                }
             }
         }
     }

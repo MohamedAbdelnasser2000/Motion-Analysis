@@ -3,6 +3,9 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Serilog;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.IO;
 using SportMotionAnalysis.Core.Interfaces;
 
 namespace SportMotionAnalysis.Core.Services;
@@ -17,8 +20,44 @@ public class HttpPoseDetector : IPoseDetector
     private DateTime _lastHealthCheck = DateTime.MinValue;
     private static readonly TimeSpan _healthCheckThrottle = TimeSpan.FromSeconds(5);
     
-    // إعدادات Serializer تجاهل حالة الأحرف
-    private readonly JsonSerializerOptions _jsonOpts = new() { PropertyNameCaseInsensitive = true };
+    // إعدادات Serializer تجاهل حالة الأحرف وتحويل snake_case إلى PascalCase
+    private readonly JsonSerializerOptions _jsonOpts = new() 
+    { 
+        PropertyNameCaseInsensitive = true,
+        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
+    };
+
+    // Resize image if it exceeds a maximum dimension to reduce payload size
+    private static byte[] ResizeIfNeeded(byte[] imageBytes)
+    {
+        const int maxDimension = 1024; // max width or height in pixels
+        try
+        {
+            using var ms = new MemoryStream(imageBytes);
+            using var original = Image.FromStream(ms);
+            if (original.Width <= maxDimension && original.Height <= maxDimension)
+                return imageBytes; // no resizing needed
+
+            var ratio = Math.Min((float)maxDimension / original.Width, (float)maxDimension / original.Height);
+            var newWidth = (int)(original.Width * ratio);
+            var newHeight = (int)(original.Height * ratio);
+
+            using var bitmap = new Bitmap(newWidth, newHeight);
+            using var graphics = Graphics.FromImage(bitmap);
+            graphics.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.HighQuality;
+            graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
+            graphics.DrawImage(original, 0, 0, newWidth, newHeight);
+            using var outMs = new MemoryStream();
+            bitmap.Save(outMs, ImageFormat.Jpeg);
+            return outMs.ToArray();
+        }
+        catch
+        {
+            // If any error occurs, fallback to original bytes
+            return imageBytes;
+        }
+    }
 
     public bool IsConnected => _isConnected;
 
@@ -66,23 +105,20 @@ public class HttpPoseDetector : IPoseDetector
 
     public async Task<PoseResult?> AnalyzeFrameAsync(byte[] frameBytes, int? sessionId = null, CancellationToken ct = default)
     {
-        // إذا لم يكن متصلاً، حاول الاتصال مرة واحدة كل 5 ثوان فحسب (Throttle)
-        if (!_isConnected)
-        {
             var now = DateTime.UtcNow;
             if ((now - _lastHealthCheck) > _healthCheckThrottle)
             {
                 _lastHealthCheck = now;
                 await CheckHealthAsync(ct);
             }
-            if (!_isConnected) return null;
-        }
+            // لا نعيد null إذا فشل الاتصال، نحاول إرسال الطلب على أي حال
 
         var sw = Stopwatch.StartNew();
         try
         {
             using var content = new MultipartFormDataContent();
-            var imageContent = new ByteArrayContent(frameBytes);
+            var resizedBytes = ResizeIfNeeded(frameBytes);
+            var imageContent = new ByteArrayContent(resizedBytes);
             imageContent.Headers.ContentType = MediaTypeHeaderValue.Parse("image/jpeg");
             content.Add(imageContent, "file", "frame.jpg");
 
@@ -145,13 +181,43 @@ public class HttpPoseDetector : IPoseDetector
                 }
             }
 
+            Dictionary<string, float>? velocities = null;
+            if (root.TryGetProperty("velocities", out var velProp) && velProp.ValueKind != JsonValueKind.Null)
+                velocities = JsonSerializer.Deserialize<Dictionary<string, float>>(velProp.GetRawText(), _jsonOpts);
+
+            Dictionary<string, float>? accelerations = null;
+            if (root.TryGetProperty("accelerations", out var accProp) && accProp.ValueKind != JsonValueKind.Null)
+                accelerations = JsonSerializer.Deserialize<Dictionary<string, float>>(accProp.GetRawText(), _jsonOpts);
+
+            Dictionary<int, List<TrajectoryPointDto>>? trajectories = null;
+            if (root.TryGetProperty("trajectories", out var trajProp) && trajProp.ValueKind != JsonValueKind.Null)
+                trajectories = JsonSerializer.Deserialize<Dictionary<int, List<TrajectoryPointDto>>>(trajProp.GetRawText(), _jsonOpts);
+
+            CenterOfMassDto? centerOfMass = null;
+            if (root.TryGetProperty("center_of_mass", out var comProp) && comProp.ValueKind != JsonValueKind.Null)
+                centerOfMass = JsonSerializer.Deserialize<CenterOfMassDto>(comProp.GetRawText(), _jsonOpts);
+
+            List<PhaseDto>? phases = null;
+            if (root.TryGetProperty("phases", out var phaseProp) && phaseProp.ValueKind != JsonValueKind.Null)
+                phases = JsonSerializer.Deserialize<List<PhaseDto>>(phaseProp.GetRawText(), _jsonOpts);
+
+            SymmetryDto? symmetry = null;
+            if (root.TryGetProperty("symmetry", out var symProp) && symProp.ValueKind != JsonValueKind.Null)
+                symmetry = JsonSerializer.Deserialize<SymmetryDto>(symProp.GetRawText(), _jsonOpts);
+
             return new PoseResult(
                 PersonDetected: landmarksList.Count > 0,
                 Landmarks: landmarksList,
                 JointAngles: anglesDict,
                 Score: score,
                 FrameStats: stats,
-                ProcessingTimeMs: sw.ElapsedMilliseconds
+                ProcessingTimeMs: sw.ElapsedMilliseconds,
+                Velocities: velocities,
+                Accelerations: accelerations,
+                Trajectories: trajectories,
+                CenterOfMass: centerOfMass,
+                Phases: phases,
+                Symmetry: symmetry
             );
         }
         catch (Exception ex)

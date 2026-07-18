@@ -10,7 +10,7 @@
 ## 🏗️ المعمارية
 
 ```
-Windows Forms (.NET 9) ←→ HTTP JSON ←→ Python FastAPI (localhost:5000)
+Windows Forms (.NET 9) ←→ HTTP JSON ←→ Python FastAPI (127.0.0.1:8000)
                                               ↓
                                          MediaPipe Pose
                                          (33 Landmarks)

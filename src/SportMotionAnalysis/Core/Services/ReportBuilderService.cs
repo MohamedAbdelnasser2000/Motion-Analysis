@@ -62,6 +62,10 @@ public class ReportBuilderService
 
             JointSummaries  = summaries,
             AngleChartBase64 = chartB64,
+
+            MovementPhases   = session.MovementPhases.ToList(),
+            SymmetryResult   = session.SymmetryResult,
+            CenterOfMassData = session.CenterOfMassData.ToList()
         };
     }
 

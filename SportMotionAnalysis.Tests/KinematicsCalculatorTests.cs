@@ -59,7 +59,7 @@ public class KinematicsCalculatorTests
     public void CalculateCenterOfMass_NullLandmarks_ReturnsNull()
     {
         // Act
-        var com = _calculator.CalculateCenterOfMass(null);
+        var com = _calculator.CalculateCenterOfMass(null!);
 
         // Assert
         Assert.Null(com);

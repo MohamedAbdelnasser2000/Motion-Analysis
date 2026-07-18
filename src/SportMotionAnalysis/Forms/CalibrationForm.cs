@@ -2,25 +2,26 @@ using System.ComponentModel;
 using SportMotionAnalysis.Core.Interfaces;
 using SportMotionAnalysis.Data.Repositories;
 using SportMotionAnalysis.UI.Themes;
+using SportMotionAnalysis.UI.Controls;
 using Serilog;
 
 namespace SportMotionAnalysis.Forms;
 
-[DesignerCategory("Code")]
+
 public partial class CalibrationForm : Form
 {
-    private readonly ICalibrationService _calibrationService;
-    private readonly SessionRepository _sessionRepo;
-    private ComboBox _cmbSessions = null!;
-    private TextBox _txtMovement = null!;
-    private Button _btnCalibrate = null!;
-    private Label _lblStatus = null!;
+    private readonly ICalibrationService? _calibrationService;
+    private readonly SessionRepository? _sessionRepo;
+    private ComboBox? _cmbSessions;
+    private TextBox? _txtMovement;
+    private Button? _btnCalibrate;
+    private Label? _lblStatus;
     
     // Visual Calibration UI Elements
-    private PictureBox _picPreview = null!;
-    private Button _btnToggleGrid = null!;
-    private Button _btnAutoDetect = null!;
-    private Label _lblError = null!;
+    private PictureBox? _picPreview;
+    private Button? _btnToggleGrid;
+    private Button? _btnAutoDetect;
+    private Label? _lblError;
     private bool _showGrid = false;
 
     public CalibrationForm()
@@ -40,87 +41,103 @@ public partial class CalibrationForm : Form
 
     private void SetupUI()
     {
-        this.Text = "المعايرة (استخراج زوايا ومعايرة الكاميرا)";
+        this.Text = "Calibration — KINEMATIX PRO";
         this.Size = new System.Drawing.Size(1000, 600);
         this.BackColor = AppTheme.Background;
-        this.RightToLeft = RightToLeft.Yes;
-        this.RightToLeftLayout = true;
-        this.StartPosition = FormStartPosition.CenterParent;
+        this.RightToLeft = RightToLeft.No; // Enforce LTR
 
         var lblTitle = new Label 
         { 
-            Text = "استخراج الزوايا المرجعية من جلسة مسجلة", 
+            Text = "SYSTEM CALIBRATION", 
             Dock = DockStyle.Top, 
-            Height = 50, 
-            TextAlign = System.Drawing.ContentAlignment.MiddleCenter, 
-            Font = AppTheme.FontBold(14), 
-            ForeColor = AppTheme.Primary 
+            Height = 60, 
+            TextAlign = System.Drawing.ContentAlignment.MiddleLeft, 
+            Font = AppTheme.FontHeadline(), 
+            ForeColor = AppTheme.OnSurface,
+            Padding = new Padding(20, 0, 0, 0)
         };
         
-        var pnlBody = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20) };
+        var pnlBody = new TableLayoutPanel 
+        { 
+            Dock = DockStyle.Fill, 
+            Padding = new Padding(20),
+            ColumnCount = 2,
+            RowCount = 1
+        };
+        pnlBody.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        pnlBody.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
 
-        var lblSession = new Label { Text = "رقم الجلسة المسجلة:", Location = new System.Drawing.Point(20, 20), AutoSize = true };
+        // === Panel: Visual Calibration (Left) ===
+        var cardVisual = new GlassCardPanel { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 10, 0) };
+        
+        var lblVisualTitle = new Label { Text = "Camera Calibration (Checkerboard)", Dock = DockStyle.Top, Height = 40, Font = AppTheme.FontLabel(), ForeColor = AppTheme.Primary };
+        
+        _picPreview = new PictureBox { Dock = DockStyle.Top, Height = 250, BackColor = Color.Black, SizeMode = PictureBoxSizeMode.CenterImage, Margin = new Padding(0, 0, 0, 16) };
+        _picPreview.Paint += PicPreview_Paint;
+
+        _btnToggleGrid = new Button { Text = "Toggle Grid", Dock = DockStyle.Top, Height = 40, Margin = new Padding(0, 10, 0, 0), FlatStyle = FlatStyle.Flat, BackColor = AppTheme.SurfaceContainerHighest, ForeColor = AppTheme.OnSurface, Font = AppTheme.FontBold() };
+        _btnToggleGrid.FlatAppearance.BorderSize = 0;
+        _btnToggleGrid.Click += (s, e) => { _showGrid = !_showGrid; _picPreview.Invalidate(); };
+
+        _btnAutoDetect = new Button { Text = "Auto Detect Pattern", Dock = DockStyle.Top, Height = 40, Margin = new Padding(0, 10, 0, 0), FlatStyle = FlatStyle.Flat, BackColor = AppTheme.PrimaryContainer, ForeColor = AppTheme.OnPrimary, Font = AppTheme.FontBold() };
+        _btnAutoDetect.FlatAppearance.BorderSize = 0;
+        _btnAutoDetect.Click += BtnAutoDetect_Click;
+
+        _lblError = new Label { Text = "RMS Error: --", Dock = DockStyle.Top, Height = 40, TextAlign = System.Drawing.ContentAlignment.MiddleLeft, Font = AppTheme.FontBold(), ForeColor = AppTheme.OnSurfaceVariant };
+
+        cardVisual.Controls.Add(_lblError);
+        cardVisual.Controls.Add(_btnAutoDetect);
+        cardVisual.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 10 });
+        cardVisual.Controls.Add(_btnToggleGrid);
+        cardVisual.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 10 });
+        cardVisual.Controls.Add(_picPreview);
+        cardVisual.Controls.Add(lblVisualTitle);
+
+        pnlBody.Controls.Add(cardVisual, 0, 0);
+        
+        // === Panel: Angle Extraction (Right) ===
+        var cardExtraction = new GlassCardPanel { Dock = DockStyle.Fill, Margin = new Padding(10, 0, 0, 0) };
+        
+        var lblExtTitle = new Label { Text = "Reference Angle Extraction", Dock = DockStyle.Top, Height = 40, Font = AppTheme.FontLabel(), ForeColor = AppTheme.Primary };
+        
+        var lblSession = new Label { Text = "Session Source:", Dock = DockStyle.Top, AutoSize = true, ForeColor = AppTheme.OnSurfaceVariant, Padding = new Padding(0, 16, 0, 4) };
         _cmbSessions = new ComboBox 
         { 
-            Location = new System.Drawing.Point(180, 20), 
-            Width = 350, 
+            Dock = DockStyle.Top,
             DropDownStyle = ComboBoxStyle.DropDownList,
             DisplayMember = "DisplayInfo",
-            ValueMember = "Id"
+            ValueMember = "Id",
+            Font = AppTheme.GetFont(10),
+            Height = 30
         };
 
-        var lblMovement = new Label { Text = "اسم الحركة (النموذج):", Location = new System.Drawing.Point(20, 70), AutoSize = true };
-        _txtMovement = new TextBox { Location = new System.Drawing.Point(180, 70), Width = 350 };
+        var lblMovement = new Label { Text = "Movement Model Name:", Dock = DockStyle.Top, AutoSize = true, ForeColor = AppTheme.OnSurfaceVariant, Padding = new Padding(0, 16, 0, 4) };
+        _txtMovement = new TextBox { Dock = DockStyle.Top, Font = AppTheme.GetFont(10), BackColor = AppTheme.SurfaceContainerHighest, ForeColor = AppTheme.OnSurface, BorderStyle = BorderStyle.FixedSingle };
 
-        _btnCalibrate = new Button { Text = "بدء استخراج المرجع", Location = new System.Drawing.Point(180, 120), Width = 200, Height = 40 };
-        AppTheme.ApplySuccessButton(_btnCalibrate);
-        
+        _btnCalibrate = new Button { Text = "Extract Reference", Dock = DockStyle.Top, Height = 40, Margin = new Padding(0, 24, 0, 0), FlatStyle = FlatStyle.Flat, BackColor = AppTheme.Secondary, ForeColor = AppTheme.OnSecondary, Font = AppTheme.FontBold() };
+        _btnCalibrate.FlatAppearance.BorderSize = 0;
         _btnCalibrate.Click += async (s, e) => await CalibrateAsync();
 
         _lblStatus = new Label 
         { 
-            Location = new System.Drawing.Point(20, 180), 
-            Width = 500, 
-            Height = 100, 
+            Dock = DockStyle.Top,
+            Height = 80, 
             ForeColor = AppTheme.StatusGreen, 
-            Font = AppTheme.FontBold(12) 
+            Font = AppTheme.FontSmall(),
+            Padding = new Padding(0, 16, 0, 0)
         };
 
-        // === Panel: Visual Calibration (Left Side) ===
-        var pnlVisual = new Panel { Dock = DockStyle.Left, Width = 450, Padding = new Padding(20), BorderStyle = BorderStyle.FixedSingle };
-        
-        var lblVisualTitle = new Label { Text = "معايرة الكاميرا (Camera Calibration)", Dock = DockStyle.Top, Height = 30, Font = AppTheme.FontBold(12) };
-        _picPreview = new PictureBox { Dock = DockStyle.Top, Height = 300, BackColor = Color.Black, SizeMode = PictureBoxSizeMode.CenterImage };
-        _picPreview.Paint += PicPreview_Paint;
+        cardExtraction.Controls.Add(_lblStatus);
+        cardExtraction.Controls.Add(_btnCalibrate);
+        cardExtraction.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 20 });
+        cardExtraction.Controls.Add(_txtMovement);
+        cardExtraction.Controls.Add(lblMovement);
+        cardExtraction.Controls.Add(_cmbSessions);
+        cardExtraction.Controls.Add(lblSession);
+        cardExtraction.Controls.Add(lblExtTitle);
 
-        _btnToggleGrid = new Button { Text = "إظهار/إخفاء الشبكة", Dock = DockStyle.Top, Height = 40, Margin = new Padding(0, 10, 0, 0) };
-        AppTheme.ApplySecondaryButton(_btnToggleGrid);
-        _btnToggleGrid.Click += (s, e) => { _showGrid = !_showGrid; _picPreview.Invalidate(); };
+        pnlBody.Controls.Add(cardExtraction, 1, 0);
 
-        _btnAutoDetect = new Button { Text = "اكتشاف تلقائي (Checkerboard)", Dock = DockStyle.Top, Height = 40, Margin = new Padding(0, 10, 0, 0) };
-        AppTheme.ApplyPrimaryButton(_btnAutoDetect);
-        _btnAutoDetect.Click += BtnAutoDetect_Click;
-
-        _lblError = new Label { Text = "RMS Error: --", Dock = DockStyle.Top, Height = 40, TextAlign = System.Drawing.ContentAlignment.MiddleLeft, Font = AppTheme.FontBold(10) };
-
-        pnlVisual.Controls.Add(_lblError);
-        pnlVisual.Controls.Add(_btnAutoDetect);
-        pnlVisual.Controls.Add(_btnToggleGrid);
-        pnlVisual.Controls.Add(_picPreview);
-        pnlVisual.Controls.Add(lblVisualTitle);
-
-        pnlBody.Controls.Add(pnlVisual);
-        
-        // Add existing controls to the right side of pnlBody
-        var pnlRight = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20) };
-        pnlRight.Controls.Add(_lblStatus);
-        pnlRight.Controls.Add(_btnCalibrate);
-        pnlRight.Controls.Add(_txtMovement);
-        pnlRight.Controls.Add(lblMovement);
-        pnlRight.Controls.Add(_cmbSessions);
-        pnlRight.Controls.Add(lblSession);
-
-        pnlBody.Controls.Add(pnlRight);
         this.Controls.Add(pnlBody);
         this.Controls.Add(lblTitle);
     }

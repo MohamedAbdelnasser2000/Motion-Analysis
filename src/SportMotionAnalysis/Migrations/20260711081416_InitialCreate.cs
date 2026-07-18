@@ -17,10 +17,10 @@ namespace SportMotionAnalysis.Migrations
                 name: "AppSettings",
                 columns: table => new
                 {
-                    Key = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
-                    Value = table.Column<string>(type: "TEXT", maxLength: 1000, nullable: false),
-                    Description = table.Column<string>(type: "TEXT", maxLength: 500, nullable: true),
-                    UpdatedAt = table.Column<DateTime>(type: "TEXT", nullable: false)
+                    Key = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Value = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -31,19 +31,19 @@ namespace SportMotionAnalysis.Migrations
                 name: "Calibrations",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    Name = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
-                    PixelsPerCm = table.Column<float>(type: "REAL", nullable: false),
-                    ReferenceObjectCm = table.Column<float>(type: "REAL", nullable: false),
-                    CameraIndex = table.Column<int>(type: "INTEGER", nullable: false),
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    PixelsPerCm = table.Column<float>(type: "real", nullable: false),
+                    ReferenceObjectCm = table.Column<float>(type: "real", nullable: false),
+                    CameraIndex = table.Column<int>(type: "int", nullable: false),
                     LensDistortionCoeffs = table.Column<string>(type: "TEXT", nullable: true),
                     CameraMatrixJson = table.Column<string>(type: "TEXT", nullable: true),
                     HomographyMatrixJson = table.Column<string>(type: "TEXT", nullable: true),
-                    IsPerspective = table.Column<bool>(type: "INTEGER", nullable: false),
-                    HasLensDistortion = table.Column<bool>(type: "INTEGER", nullable: false),
-                    ResolutionJson = table.Column<string>(type: "TEXT", nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false)
+                    IsPerspective = table.Column<bool>(type: "bit", nullable: false),
+                    HasLensDistortion = table.Column<bool>(type: "bit", nullable: false),
+                    ResolutionJson = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -54,15 +54,15 @@ namespace SportMotionAnalysis.Migrations
                 name: "Users",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    Username = table.Column<string>(type: "TEXT", maxLength: 50, nullable: false),
-                    PasswordHash = table.Column<string>(type: "TEXT", maxLength: 200, nullable: false),
-                    Role = table.Column<int>(type: "INTEGER", nullable: false),
-                    FullName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
-                    Email = table.Column<string>(type: "TEXT", maxLength: 150, nullable: true),
-                    IsActive = table.Column<bool>(type: "INTEGER", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false)
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Username = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    PasswordHash = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    Role = table.Column<int>(type: "int", nullable: false),
+                    FullName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Email = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -73,14 +73,14 @@ namespace SportMotionAnalysis.Migrations
                 name: "ActivityLogs",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    UserId = table.Column<int>(type: "INTEGER", nullable: false),
-                    Action = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    Action = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Details = table.Column<string>(type: "TEXT", nullable: true),
-                    IsSuccess = table.Column<bool>(type: "INTEGER", nullable: false),
-                    ErrorMessage = table.Column<string>(type: "TEXT", nullable: true),
-                    Timestamp = table.Column<DateTime>(type: "TEXT", nullable: false)
+                    IsSuccess = table.Column<bool>(type: "bit", nullable: false),
+                    ErrorMessage = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Timestamp = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -97,19 +97,19 @@ namespace SportMotionAnalysis.Migrations
                 name: "Athletes",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    UserId = table.Column<int>(type: "INTEGER", nullable: false),
-                    Name = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
-                    Age = table.Column<int>(type: "INTEGER", nullable: true),
-                    Gender = table.Column<string>(type: "TEXT", maxLength: 1, nullable: true),
-                    Weight = table.Column<float>(type: "REAL", nullable: true),
-                    Height = table.Column<float>(type: "REAL", nullable: true),
-                    Sport = table.Column<string>(type: "TEXT", maxLength: 100, nullable: true),
-                    PhotoPath = table.Column<string>(type: "TEXT", nullable: true),
-                    Notes = table.Column<string>(type: "TEXT", nullable: true),
-                    IsDeleted = table.Column<bool>(type: "INTEGER", nullable: false),
-                    CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false)
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Age = table.Column<int>(type: "int", nullable: true),
+                    Gender = table.Column<string>(type: "nvarchar(1)", maxLength: 1, nullable: true),
+                    Weight = table.Column<float>(type: "real", nullable: true),
+                    Height = table.Column<float>(type: "real", nullable: true),
+                    Sport = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    PhotoPath = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -126,15 +126,15 @@ namespace SportMotionAnalysis.Migrations
                 name: "ReferenceMovements",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    MovementName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
-                    SportType = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
-                    Description = table.Column<string>(type: "TEXT", nullable: true),
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    MovementName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    SportType = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     AnglesJson = table.Column<string>(type: "TEXT", nullable: false),
-                    IsCustom = table.Column<bool>(type: "INTEGER", nullable: false),
-                    CreatedBy = table.Column<int>(type: "INTEGER", nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false)
+                    IsCustom = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedBy = table.Column<int>(type: "int", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -151,20 +151,20 @@ namespace SportMotionAnalysis.Migrations
                 name: "Sessions",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    AthleteId = table.Column<int>(type: "INTEGER", nullable: false),
-                    MovementType = table.Column<int>(type: "INTEGER", nullable: false),
-                    RecordedAt = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    VideoPath = table.Column<string>(type: "TEXT", nullable: true),
-                    Notes = table.Column<string>(type: "TEXT", nullable: true),
-                    CalibrationId = table.Column<int>(type: "INTEGER", nullable: true),
-                    Score = table.Column<float>(type: "REAL", nullable: true),
-                    CreatedBy = table.Column<int>(type: "INTEGER", nullable: false),
-                    DurationSeconds = table.Column<double>(type: "REAL", nullable: true),
-                    TotalFrames = table.Column<int>(type: "INTEGER", nullable: true),
-                    AverageFps = table.Column<float>(type: "REAL", nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "TEXT", nullable: false)
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    AthleteId = table.Column<int>(type: "int", nullable: false),
+                    MovementType = table.Column<int>(type: "int", nullable: false),
+                    RecordedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    VideoPath = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CalibrationId = table.Column<int>(type: "int", nullable: true),
+                    Score = table.Column<float>(type: "real", nullable: true),
+                    CreatedBy = table.Column<int>(type: "int", nullable: false),
+                    DurationSeconds = table.Column<double>(type: "float", nullable: true),
+                    TotalFrames = table.Column<int>(type: "int", nullable: true),
+                    AverageFps = table.Column<float>(type: "real", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -193,17 +193,17 @@ namespace SportMotionAnalysis.Migrations
                 name: "JointAngles",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    SessionId = table.Column<int>(type: "INTEGER", nullable: false),
-                    FrameNumber = table.Column<int>(type: "INTEGER", nullable: false),
-                    JointName = table.Column<int>(type: "INTEGER", nullable: false),
-                    Angle = table.Column<float>(type: "REAL", nullable: false),
-                    Deviation = table.Column<float>(type: "REAL", nullable: false),
-                    Velocity = table.Column<float>(type: "REAL", nullable: false),
-                    Acceleration = table.Column<float>(type: "REAL", nullable: false),
-                    Timestamp = table.Column<double>(type: "REAL", nullable: false),
-                    Confidence = table.Column<float>(type: "REAL", nullable: false)
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    SessionId = table.Column<int>(type: "int", nullable: false),
+                    FrameNumber = table.Column<int>(type: "int", nullable: false),
+                    JointName = table.Column<int>(type: "int", nullable: false),
+                    Angle = table.Column<float>(type: "real", nullable: false),
+                    Deviation = table.Column<float>(type: "real", nullable: false),
+                    Velocity = table.Column<float>(type: "real", nullable: false),
+                    Acceleration = table.Column<float>(type: "real", nullable: false),
+                    Timestamp = table.Column<double>(type: "float", nullable: false),
+                    Confidence = table.Column<float>(type: "real", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -220,13 +220,13 @@ namespace SportMotionAnalysis.Migrations
                 name: "PoseFrames",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    SessionId = table.Column<int>(type: "INTEGER", nullable: false),
-                    FrameNumber = table.Column<int>(type: "INTEGER", nullable: false),
-                    Timestamp = table.Column<double>(type: "REAL", nullable: false),
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    SessionId = table.Column<int>(type: "int", nullable: false),
+                    FrameNumber = table.Column<int>(type: "int", nullable: false),
+                    Timestamp = table.Column<double>(type: "float", nullable: false),
                     LandmarksJson = table.Column<string>(type: "TEXT", nullable: false),
-                    PersonDetected = table.Column<bool>(type: "INTEGER", nullable: false)
+                    PersonDetected = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -244,7 +244,7 @@ namespace SportMotionAnalysis.Migrations
                 columns: new[] { "Key", "Description", "UpdatedAt", "Value" },
                 values: new object[,]
                 {
-                    { "AiServerUrl", null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "http://localhost:5000" },
+                    { "AiServerUrl", null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "http://127.0.0.1:8000" },
                     { "AlertSound", null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "true" },
                     { "AlertThreshold", null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "15" },
                     { "AutoBackup", null, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc), "true" },

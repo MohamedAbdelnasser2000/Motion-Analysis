@@ -1,8 +1,10 @@
+using System.Text.Json;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using SkiaSharp;
 using SportMotionAnalysis.Reports;
+using SportMotionAnalysis.Core.Models;
 
 namespace SportMotionAnalysis.Core.Services;
 
@@ -39,7 +41,7 @@ public class PdfReportService
                 page.Size(PageSizes.A4);
                 page.MarginHorizontal(40);
                 page.MarginVertical(30);
-                page.DefaultTextStyle(t => t.FontFamily("Arial").FontSize(11).FontColor(ColorText));
+                page.DefaultTextStyle(t => t.FontFamily("Tahoma").DirectionFromRightToLeft().FontSize(11).FontColor(ColorText));
                 page.ContentFromRightToLeft();
 
                 page.Header().Element(c => BuildHeader(c, "تقرير تحليل الجلسة", data.RecordedAt));
@@ -50,6 +52,12 @@ public class PdfReportService
                     col.Item().Element(c => BuildSessionSummary(c, data));
                     if (data.JointSummaries.Any())
                         col.Item().Element(c => BuildJointTable(c, data.JointSummaries));
+                    if (data.MovementPhases.Any())
+                        col.Item().Element(c => BuildPhasesTable(c, data.MovementPhases));
+                    if (data.SymmetryResult != null)
+                        col.Item().Element(c => BuildSymmetryCard(c, data.SymmetryResult));
+                    if (data.CenterOfMassData.Any())
+                        col.Item().Element(c => BuildCoMSummary(c, data.CenterOfMassData));
                     if (!string.IsNullOrEmpty(data.AngleChartBase64))
                         col.Item().Element(c => BuildChart(c, data.AngleChartBase64, "رسم زوايا المفاصل خلال الجلسة"));
                     if (!string.IsNullOrEmpty(data.Notes))
@@ -76,7 +84,7 @@ public class PdfReportService
                 page.Size(PageSizes.A4);
                 page.MarginHorizontal(40);
                 page.MarginVertical(30);
-                page.DefaultTextStyle(t => t.FontFamily("Arial").FontSize(11).FontColor(ColorText));
+                page.DefaultTextStyle(t => t.FontFamily("Tahoma").DirectionFromRightToLeft().FontSize(11).FontColor(ColorText));
                 page.ContentFromRightToLeft();
 
                 page.Header().Element(c => BuildHeader(c, "تقرير مقارنة الأداء", data.Session.RecordedAt));
@@ -109,7 +117,7 @@ public class PdfReportService
                 page.Size(PageSizes.A4);
                 page.MarginHorizontal(40);
                 page.MarginVertical(30);
-                page.DefaultTextStyle(t => t.FontFamily("Arial").FontSize(11).FontColor(ColorText));
+                page.DefaultTextStyle(t => t.FontFamily("Tahoma").DirectionFromRightToLeft().FontSize(11).FontColor(ColorText));
                 page.ContentFromRightToLeft();
 
                 page.Header().Element(c => BuildHeader(c, $"تقرير تقدم: {data.AthleteName}", DateTime.Now));
@@ -406,4 +414,126 @@ public class PdfReportService
         "F" => "أنثى",
         _   => "-"
     };
+
+    private static void BuildPhasesTable(IContainer c, List<MovementPhase> phases)
+    {
+        c.Column(col =>
+        {
+            col.Item().Text("مراحل الحركة").Bold().FontSize(13).FontColor(ColorPrimary);
+            col.Item().Height(6);
+            col.Item().Table(table =>
+            {
+                table.ColumnsDefinition(cols =>
+                {
+                    cols.RelativeColumn(2f);
+                    cols.RelativeColumn();
+                    cols.RelativeColumn();
+                    cols.RelativeColumn();
+                });
+
+                table.Header(header =>
+                {
+                    string[] headers = { "المرحلة", "البداية (ث)", "النهاية (ث)", "المدة (ث)" };
+                    foreach (var h in headers)
+                        header.Cell().Background(ColorPrimary).Padding(6)
+                            .Text(h).FontColor(ColorWhite).Bold().FontSize(10);
+                });
+
+                bool alt = false;
+                foreach (var p in phases)
+                {
+                    var bg = alt ? ColorLightBg : ColorWhite;
+                    alt = !alt;
+
+                    table.Cell().Background(bg).Padding(5).Text(string.IsNullOrEmpty(p.PhaseNameAr) ? p.PhaseName : p.PhaseNameAr).FontSize(10);
+                    table.Cell().Background(bg).Padding(5).AlignCenter().Text($"{p.StartTime:F2}").FontSize(10);
+                    table.Cell().Background(bg).Padding(5).AlignCenter().Text($"{p.EndTime:F2}").FontSize(10);
+                    table.Cell().Background(bg).Padding(5).AlignCenter().Text($"{p.Duration:F2}").FontSize(10);
+                }
+            });
+        });
+    }
+
+    private static void BuildSymmetryCard(IContainer c, SymmetryResult symmetry)
+    {
+        var scoreColor = symmetry.OverallScore >= 80 ? ColorGood : symmetry.OverallScore >= 60 ? ColorWarning : ColorDanger;
+        c.Column(col =>
+        {
+            col.Item().Text("تحليل التماثل (Symmetry)").Bold().FontSize(13).FontColor(ColorPrimary);
+            col.Item().Height(6);
+            
+            col.Item().Background(ColorLightBg).Border(1).BorderColor("#DDD6FE").Padding(12).Row(row =>
+            {
+                row.RelativeItem().Column(inner =>
+                {
+                    inner.Item().Text($"نسبة التماثل الكلية: {symmetry.OverallScore:F1}%")
+                         .Bold().FontSize(12).FontColor(scoreColor);
+                    inner.Item().Text($"التقييم: {symmetry.Rating}")
+                         .FontSize(11).FontColor(ColorText);
+                });
+                
+                try
+                {
+                    if (!string.IsNullOrEmpty(symmetry.AlertsJson) && symmetry.AlertsJson != "[]")
+                    {
+                        var alerts = JsonSerializer.Deserialize<List<string>>(symmetry.AlertsJson);
+                        if (alerts != null && alerts.Count > 0)
+                        {
+                            row.RelativeItem().Column(inner =>
+                            {
+                                inner.Item().Text("ملاحظات:").Bold().FontColor(ColorWarning);
+                                foreach (var alert in alerts)
+                                {
+                                    inner.Item().Text($"- {alert}").FontSize(9);
+                                }
+                            });
+                        }
+                    }
+                }
+                catch { }
+            });
+        });
+    }
+
+    private static void BuildCoMSummary(IContainer c, List<CenterOfMassData> comData)
+    {
+        float minX = comData.Min(c => c.X), maxX = comData.Max(c => c.X), avgX = comData.Average(c => c.X);
+        float minY = comData.Min(c => c.Y), maxY = comData.Max(c => c.Y), avgY = comData.Average(c => c.Y);
+        
+        c.Column(col =>
+        {
+            col.Item().Text("إحصائيات مركز الثقل (CoM)").Bold().FontSize(13).FontColor(ColorPrimary);
+            col.Item().Height(6);
+            col.Item().Table(table =>
+            {
+                table.ColumnsDefinition(cols =>
+                {
+                    cols.RelativeColumn(1.5f);
+                    cols.RelativeColumn();
+                    cols.RelativeColumn();
+                    cols.RelativeColumn();
+                });
+
+                table.Header(header =>
+                {
+                    string[] headers = { "المحور", "المتوسط", "الأدنى", "الأعلى" };
+                    foreach (var h in headers)
+                        header.Cell().Background(ColorPrimary).Padding(6)
+                            .Text(h).FontColor(ColorWhite).Bold().FontSize(10);
+                });
+
+                // X Axis
+                table.Cell().Background(ColorLightBg).Padding(5).Text("المحور الأفقي (X)").FontSize(10);
+                table.Cell().Background(ColorLightBg).Padding(5).AlignCenter().Text($"{avgX:F2}").FontSize(10);
+                table.Cell().Background(ColorLightBg).Padding(5).AlignCenter().Text($"{minX:F2}").FontSize(10);
+                table.Cell().Background(ColorLightBg).Padding(5).AlignCenter().Text($"{maxX:F2}").FontSize(10);
+
+                // Y Axis
+                table.Cell().Background(ColorWhite).Padding(5).Text("المحور الرأسي (Y)").FontSize(10);
+                table.Cell().Background(ColorWhite).Padding(5).AlignCenter().Text($"{avgY:F2}").FontSize(10);
+                table.Cell().Background(ColorWhite).Padding(5).AlignCenter().Text($"{minY:F2}").FontSize(10);
+                table.Cell().Background(ColorWhite).Padding(5).AlignCenter().Text($"{maxY:F2}").FontSize(10);
+            });
+        });
+    }
 }

@@ -22,7 +22,7 @@ public class AppSetting
         public const string Language         = "Language";           // ar / en
         public const string CameraIndex      = "CameraIndex";        // 0, 1, 2
         public const string CameraResolution = "CameraResolution";   // 640x480
-        public const string AiServerUrl      = "AiServerUrl";        // http://localhost:5000
+        public const string AiServerUrl      = "AiServerUrl";        // http://127.0.0.1:8000
         public const string ModelComplexity  = "ModelComplexity";    // 0 / 1 / 2
         public const string FrameSkip        = "FrameSkip";          // 1 = no skip
         public const string AlertSound       = "AlertSound";         // true/false

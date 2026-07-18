@@ -3,7 +3,7 @@ using SportMotionAnalysis.UI.Themes;
 
 namespace SportMotionAnalysis.UI.Controls;
 
-[DesignerCategory("Code")]
+
 public class DualVideoControl : UserControl
 {
     private readonly SplitContainer _splitContainer;

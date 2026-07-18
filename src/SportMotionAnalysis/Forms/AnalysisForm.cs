@@ -12,7 +12,7 @@ using System.Text.Json;
 
 namespace SportMotionAnalysis.Forms;
 
-[DesignerCategory("Code")]
+
 public partial class AnalysisForm : Form
 {
     private readonly IPoseDetector _poseDetector;
@@ -36,6 +36,7 @@ public partial class AnalysisForm : Form
 
     // UI Controls
     private VideoPlayerControl _videoPlayer = null!;
+    private DataGridView _gridAnalysis = null!;
     private AnglePanelControl _anglePanel = null!;
     private Button _btnCamera = null!;
     private Button _btnRecord = null!;
@@ -81,16 +82,13 @@ public partial class AnalysisForm : Form
         this.RightToLeft = RightToLeft.Yes;
         this.RightToLeftLayout = true;
 
-        // Video Panel
-        var pnlVideo = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20) };
-        _videoPlayer = new VideoPlayerControl { Dock = DockStyle.Fill };
-        pnlVideo.Controls.Add(_videoPlayer);
-
-        // Right Panel
-        var pnlRight = new Panel { Dock = DockStyle.Right, Width = 350, Padding = new Padding(20) };
+        // --- Main Layout ---
+        
+        // Right Panel (Physical Left in RTL)
+        var pnlRight = new Panel { Dock = DockStyle.Right, Width = 380, Padding = new Padding(15) };
 
         // Controls Panel (Top of Right Panel)
-        var pnlControls = new Panel { Dock = DockStyle.Top, Height = 260 };
+        var pnlControls = new Panel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
 
         var lblAthlete = new Label { Text = "الرياضي:", Dock = DockStyle.Top, Height = 30, ForeColor = AppTheme.TextPrimary, Font = AppTheme.FontRegular(11) };
         _cmbAthletes = new ComboBox { Dock = DockStyle.Top, DropDownStyle = ComboBoxStyle.DropDownList, DisplayMember = "Name", ValueMember = "Id", Font = AppTheme.FontRegular(11) };
@@ -99,29 +97,45 @@ public partial class AnalysisForm : Form
         _cmbMovement = new ComboBox { Dock = DockStyle.Top, DropDownStyle = ComboBoxStyle.DropDownList, Font = AppTheme.FontRegular(11) };
         _cmbMovement.DataSource = Enum.GetValues(typeof(MovementType));
 
-        _btnCamera = new Button { Dock = DockStyle.Top, Height = 40, Text = "تشغيل الكاميرا", Margin = new Padding(0, 10, 0, 0) };
+        var btnLayout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Top,
+            Height = 90,
+            ColumnCount = 2,
+            RowCount = 2,
+            Margin = new Padding(0, 10, 0, 0)
+        };
+        btnLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        btnLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+        btnLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+        btnLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+
+        _btnCamera = new Button { Dock = DockStyle.Fill, Text = "تشغيل الكاميرا", Margin = new Padding(2) };
         AppTheme.ApplySecondaryButton(_btnCamera);
-        // ✅ [FIX-2] استخدام wrapper لتجنب async void في Event Handler
         _btnCamera.Click += (s, e) => _ = BtnCameraClickAsync(s, e);
 
-        _btnRecord = new Button { Dock = DockStyle.Top, Height = 40, Text = "بدء التسجيل", Enabled = false };
+        _btnRecord = new Button { Dock = DockStyle.Fill, Text = "بدء التسجيل", Enabled = false, Margin = new Padding(2) };
         AppTheme.ApplyPrimaryButton(_btnRecord);
         _btnRecord.Click += (s, e) => _ = BtnRecordClickAsync(s, e);
 
-        _btnSnapshot = new Button { Dock = DockStyle.Top, Height = 40, Text = "التقاط صورة", Margin = new Padding(0, 10, 0, 0) };
+        _btnSnapshot = new Button { Dock = DockStyle.Fill, Text = "التقاط صورة", Margin = new Padding(2) };
         AppTheme.ApplySecondaryButton(_btnSnapshot);
         _btnSnapshot.Click += BtnSnapshot_Click;
 
-        _btnFullscreen = new Button { Dock = DockStyle.Top, Height = 40, Text = "ملء الشاشة", Margin = new Padding(0, 10, 0, 0) };
+        _btnFullscreen = new Button { Dock = DockStyle.Fill, Text = "ملء الشاشة", Margin = new Padding(2) };
         AppTheme.ApplySecondaryButton(_btnFullscreen);
         _btnFullscreen.Click += BtnFullscreen_Click;
 
-        pnlControls.Controls.Add(_btnFullscreen);
-        pnlControls.Controls.Add(_btnSnapshot);
-        pnlControls.Controls.Add(_btnRecord);
-        pnlControls.Controls.Add(_btnCamera);
+        btnLayout.Controls.Add(_btnCamera, 0, 0);
+        btnLayout.Controls.Add(_btnRecord, 1, 0);
+        btnLayout.Controls.Add(_btnSnapshot, 0, 1);
+        btnLayout.Controls.Add(_btnFullscreen, 1, 1);
+
+        pnlControls.Controls.Add(btnLayout);
+        pnlControls.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 10 }); // Spacer
         pnlControls.Controls.Add(_cmbMovement);
         pnlControls.Controls.Add(lblMovement);
+        pnlControls.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 10 }); // Spacer
         pnlControls.Controls.Add(_cmbAthletes);
         pnlControls.Controls.Add(lblAthlete);
 
@@ -129,9 +143,55 @@ public partial class AnalysisForm : Form
         _anglePanel = new AnglePanelControl { Dock = DockStyle.Fill };
 
         pnlRight.Controls.Add(_anglePanel);
+        pnlRight.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 15 }); // Spacer
         pnlRight.Controls.Add(pnlControls);
 
-        this.Controls.Add(pnlVideo);
+        // --- Center Panel (Video + Table) ---
+        var pnlCenter = new Panel { Dock = DockStyle.Fill, Padding = new Padding(20, 20, 0, 20) };
+        
+        // Bottom Panel for DataGridView
+        var pnlBottom = new Panel { Dock = DockStyle.Bottom, Height = 220, Padding = new Padding(0, 15, 0, 0) };
+        _gridAnalysis = new DataGridView
+        {
+            Dock = DockStyle.Fill,
+            AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+            BackgroundColor = AppTheme.SurfaceContainerLow,
+            BorderStyle = BorderStyle.None,
+            RowHeadersVisible = false,
+            AllowUserToAddRows = false,
+            ReadOnly = true,
+            Font = AppTheme.FontRegular(10),
+            ForeColor = AppTheme.TextPrimary,
+            SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+            RightToLeft = RightToLeft.Yes
+        };
+        
+        // Setup Columns
+        _gridAnalysis.Columns.Add("Frame", "الإطار");
+        _gridAnalysis.Columns.Add("Time", "الوقت (ث)");
+        _gridAnalysis.Columns.Add("KneeRight", "الركبة اليمنى (°)");
+        _gridAnalysis.Columns.Add("KneeLeft", "الركبة اليسرى (°)");
+        _gridAnalysis.Columns.Add("HipRight", "الورك الأيمن (°)");
+        _gridAnalysis.Columns.Add("HipLeft", "الورك الأيسر (°)");
+        _gridAnalysis.EnableHeadersVisualStyles = false;
+        _gridAnalysis.ColumnHeadersDefaultCellStyle.BackColor = AppTheme.Primary;
+        _gridAnalysis.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+        _gridAnalysis.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+        _gridAnalysis.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+        _gridAnalysis.DefaultCellStyle.SelectionBackColor = AppTheme.Secondary;
+        _gridAnalysis.DefaultCellStyle.SelectionForeColor = Color.White;
+        
+        pnlBottom.Controls.Add(_gridAnalysis);
+        
+        // Video Panel
+        var pnlVideo = new Panel { Dock = DockStyle.Fill };
+        _videoPlayer = new VideoPlayerControl { Dock = DockStyle.Fill };
+        pnlVideo.Controls.Add(_videoPlayer);
+
+        pnlCenter.Controls.Add(pnlVideo);
+        pnlCenter.Controls.Add(pnlBottom);
+
+        this.Controls.Add(pnlCenter);
         this.Controls.Add(pnlRight);
     }
 
@@ -358,9 +418,33 @@ public partial class AnalysisForm : Form
                         if (!_isRecording)
                             _videoPlayer.SetStatus($"✅ {result.ProcessingTimeMs}ms | {result.Landmarks.Count} نقطة");
 
+                        
                         if (isRecordingSnapshot && _currentSession != null)
                         {
                             _frameCount++;
+                            
+                            // تحديث الجدول
+                            if (result.FrameStats != null)
+                            {
+                                float kneeRight = result.FrameStats.ContainsKey(JointName.KneeRight.ToString()) ? result.FrameStats[JointName.KneeRight.ToString()].Angle : 0;
+                                float kneeLeft = result.FrameStats.ContainsKey(JointName.KneeLeft.ToString()) ? result.FrameStats[JointName.KneeLeft.ToString()].Angle : 0;
+                                float hipRight = result.FrameStats.ContainsKey(JointName.HipRight.ToString()) ? result.FrameStats[JointName.HipRight.ToString()].Angle : 0;
+                                float hipLeft = result.FrameStats.ContainsKey(JointName.HipLeft.ToString()) ? result.FrameStats[JointName.HipLeft.ToString()].Angle : 0;
+                                
+                                _gridAnalysis.Rows.Insert(0, 
+                                    _frameCount, 
+                                    ((DateTime.UtcNow - _currentSession.RecordedAt).TotalSeconds).ToString("F2"),
+                                    kneeRight.ToString("F1"),
+                                    kneeLeft.ToString("F1"),
+                                    hipRight.ToString("F1"),
+                                    hipLeft.ToString("F1")
+                                );
+                                
+                                // الحفاظ على آخر 100 صف فقط لتجنب استهلاك الذاكرة
+                                if (_gridAnalysis.Rows.Count > 100)
+                                    _gridAnalysis.Rows.RemoveAt(100);
+                            }
+
 
                             // حفظ الزوايا المفصلية
                             if (result.FrameStats != null)

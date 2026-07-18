@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>KINEMATIX PRO | Settings</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary-fixed-dim": "#adc6ff",
+                    "error-container": "#93000a",
+                    "on-secondary-fixed-variant": "#005236",
+                    "secondary-fixed": "#6ffbbe",
+                    "on-error-container": "#ffdad6",
+                    "primary-fixed": "#d8e2ff",
+                    "surface": "#0b1326",
+                    "on-primary-container": "#00285d",
+                    "secondary-container": "#00a572",
+                    "inverse-on-surface": "#283044",
+                    "outline": "#8c909f",
+                    "on-surface": "#dae2fd",
+                    "inverse-primary": "#005ac2",
+                    "tertiary-container": "#ca8100",
+                    "tertiary-fixed-dim": "#ffb95f",
+                    "on-surface-variant": "#c2c6d6",
+                    "on-secondary-fixed": "#002113",
+                    "on-primary-fixed-variant": "#004395",
+                    "on-error": "#690005",
+                    "on-tertiary": "#472a00",
+                    "surface-container": "#171f33",
+                    "background": "#0b1326",
+                    "tertiary-fixed": "#ffddb8",
+                    "primary": "#adc6ff",
+                    "surface-bright": "#31394d",
+                    "on-primary-fixed": "#001a42",
+                    "surface-dim": "#0b1326",
+                    "surface-container-low": "#131b2e",
+                    "on-background": "#dae2fd",
+                    "secondary": "#4edea3",
+                    "primary-container": "#4d8eff",
+                    "surface-tint": "#adc6ff",
+                    "secondary-fixed-dim": "#4edea3",
+                    "surface-container-highest": "#2d3449",
+                    "surface-container-high": "#222a3d",
+                    "on-primary": "#002e6a",
+                    "outline-variant": "#424754",
+                    "on-tertiary-fixed-variant": "#653e00",
+                    "surface-variant": "#2d3449",
+                    "surface-container-lowest": "#060e20",
+                    "on-secondary-container": "#00311f",
+                    "tertiary": "#ffb95f",
+                    "error": "#ffb4ab",
+                    "on-tertiary-fixed": "#2a1700",
+                    "inverse-surface": "#dae2fd",
+                    "on-secondary": "#003824",
+                    "on-tertiary-container": "#3e2400"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "gap-lg": "24px",
+                    "gap-xs": "4px",
+                    "gap-md": "16px",
+                    "sidebar-width": "240px",
+                    "sidebar-collapsed": "64px",
+                    "container-padding": "24px",
+                    "card-padding": "16px",
+                    "gap-sm": "8px"
+            },
+            "fontFamily": {
+                    "caption": ["Inter"],
+                    "subheading": ["Inter"],
+                    "body": ["Inter"],
+                    "label": ["Inter"],
+                    "display": ["Inter"],
+                    "headline": ["Inter"],
+                    "headline-mobile": ["Inter"]
+            },
+            "fontSize": {
+                    "caption": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+                    "subheading": ["18px", {"lineHeight": "26px", "fontWeight": "600"}],
+                    "body": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "display": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "headline": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                    "headline-mobile": ["20px", {"lineHeight": "28px", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #424754; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #8c909f; }
+        
+        .glass-panel {
+            background: rgba(23, 31, 51, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(140, 144, 159, 0.1);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #424754;
+            border-radius: 2px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #adc6ff;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -6px;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface overflow-hidden">
+<!-- TopNavBar -->
+<header class="bg-surface-container text-primary flex justify-between items-center w-full px-container-padding h-16 fixed top-0 z-50 border-b border-outline-variant">
+<div class="flex items-center gap-md">
+<span class="text-subheading font-subheading font-bold text-primary">KINEMATIX PRO</span>
+<nav class="hidden md:flex ml-lg gap-md h-full items-center">
+<a class="text-on-surface-variant hover:bg-surface-container-high px-3 py-1 rounded transition-colors text-label font-label" href="#">File</a>
+<a class="text-on-surface-variant hover:bg-surface-container-high px-3 py-1 rounded transition-colors text-label font-label" href="#">Edit</a>
+<a class="text-on-surface-variant hover:bg-surface-container-high px-3 py-1 rounded transition-colors text-label font-label" href="#">View</a>
+<a class="text-on-surface-variant hover:bg-surface-container-high px-3 py-1 rounded transition-colors text-label font-label" href="#">Tools</a>
+<a class="text-on-surface-variant hover:bg-surface-container-high px-3 py-1 rounded transition-colors text-label font-label" href="#">Help</a>
+</nav>
+</div>
+<div class="flex items-center gap-md">
+<div class="bg-surface-container-high flex items-center px-sm py-1.5 rounded-lg border border-outline-variant">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body font-body text-on-surface placeholder:text-on-surface-variant w-48 ml-2" placeholder="Search parameters..." type="text"/>
+</div>
+<div class="flex items-center gap-sm">
+<button class="material-symbols-outlined p-2 rounded-full hover:bg-surface-container-high cursor-pointer transition-colors" data-icon="file_open">file_open</button>
+<button class="material-symbols-outlined p-2 rounded-full hover:bg-surface-container-high cursor-pointer transition-colors" data-icon="save">save</button>
+<button class="material-symbols-outlined p-2 rounded-full hover:bg-surface-container-high cursor-pointer transition-colors" data-icon="videocam">videocam</button>
+<button class="material-symbols-outlined p-2 rounded-full hover:bg-surface-container-high cursor-pointer transition-colors" data-icon="settings" style="color: var(--primary)">settings</button>
+</div>
+</div>
+</header>
+<!-- Sidebar Wrapper -->
+<div class="flex pt-16 h-screen">
+<!-- SideNavBar -->
+<aside class="bg-surface-container-low text-secondary flex flex-col fixed left-0 top-16 h-[calc(100vh-64px)] z-40 w-sidebar-width border-r border-outline-variant">
+<div class="px-card-padding py-6 border-b border-outline-variant">
+<h2 class="text-headline font-headline text-primary">Biomechanical Engine</h2>
+<p class="text-label font-label text-on-surface-variant mt-1 opacity-70">V 2.4.0-Stable</p>
+</div>
+<nav class="flex-1 py-4 overflow-y-auto">
+<div class="flex items-center gap-md px-card-padding py-3 cursor-pointer text-on-surface-variant hover:bg-surface-container-high transition-all">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="text-label font-label">Dashboard</span>
+</div>
+<div class="flex items-center gap-md px-card-padding py-3 cursor-pointer text-on-surface-variant hover:bg-surface-container-high transition-all">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+<span class="text-label font-label">Live Analysis</span>
+</div>
+<div class="flex items-center gap-md px-card-padding py-3 cursor-pointer text-on-surface-variant hover:bg-surface-container-high transition-all">
+<span class="material-symbols-outlined" data-icon="movie">movie</span>
+<span class="text-label font-label">Video Analysis</span>
+</div>
+<div class="flex items-center gap-md px-card-padding py-3 cursor-pointer text-on-surface-variant hover:bg-surface-container-high transition-all">
+<span class="material-symbols-outlined" data-icon="settings_accessibility">settings_accessibility</span>
+<span class="text-label font-label">Calibration</span>
+</div>
+<div class="flex items-center gap-md px-card-padding py-3 cursor-pointer text-on-surface-variant hover:bg-surface-container-high transition-all">
+<span class="material-symbols-outlined" data-icon="legend_toggle">legend_toggle</span>
+<span class="text-label font-label">Reports</span>
+</div>
+<div class="bg-secondary-container text-on-secondary-container font-bold border-l-4 border-secondary flex items-center gap-md px-card-padding py-3 cursor-pointer transition-all">
+<span class="material-symbols-outlined" data-icon="settings" style="font-variation-settings: 'FILL' 1;">settings</span>
+<span class="text-label font-label">Settings</span>
+</div>
+</nav>
+<div class="p-card-padding mt-auto">
+<div class="flex items-center gap-sm bg-surface-container-high p-2 rounded-lg border border-outline-variant">
+<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary font-bold">JD</div>
+<div class="flex-1 overflow-hidden">
+<p class="text-label font-label truncate">John Doe (Admin)</p>
+<p class="text-[10px] text-on-surface-variant truncate">Session Active: 42m</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-sidebar-width flex-1 overflow-y-auto p-container-padding pb-20">
+<div class="max-w-5xl mx-auto space-y-gap-lg">
+<header class="flex justify-between items-end">
+<div>
+<h1 class="text-display font-display text-on-surface">System Settings</h1>
+<p class="text-body font-body text-on-surface-variant">Configure core biomechanical analysis engine and workspace preferences.</p>
+</div>
+<div class="flex gap-sm">
+<button class="px-6 py-2 rounded-lg border border-outline-variant text-label font-label hover:bg-surface-container-high transition-colors">Reset Defaults</button>
+<button class="px-6 py-2 rounded-lg bg-primary text-on-primary text-label font-label hover:opacity-90 transition-opacity">Save All Changes</button>
+</div>
+</header>
+<!-- Settings Bento Grid -->
+<div class="grid grid-cols-12 gap-gap-md">
+<!-- Sidebar Tabs (Internal) -->
+<div class="col-span-12 lg:col-span-3 space-y-sm">
+<button class="w-full text-left px-4 py-3 rounded-lg bg-surface-container-high border-l-4 border-primary flex items-center gap-sm">
+<span class="material-symbols-outlined text-[20px]">tune</span>
+<span class="text-label font-label">General</span>
+</button>
+<button class="w-full text-left px-4 py-3 rounded-lg hover:bg-surface-container-low transition-colors flex items-center gap-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">palette</span>
+<span class="text-label font-label">Theme/Language</span>
+</button>
+<button class="w-full text-left px-4 py-3 rounded-lg hover:bg-surface-container-low transition-colors flex items-center gap-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">camera_enhance</span>
+<span class="text-label font-label">Camera Config</span>
+</button>
+<button class="w-full text-left px-4 py-3 rounded-lg hover:bg-surface-container-low transition-colors flex items-center gap-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">terminal</span>
+<span class="text-label font-label">Python Server</span>
+</button>
+<button class="w-full text-left px-4 py-3 rounded-lg hover:bg-surface-container-low transition-colors flex items-center gap-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">database</span>
+<span class="text-label font-label">Database</span>
+</button>
+<button class="w-full text-left px-4 py-3 rounded-lg hover:bg-surface-container-low transition-colors flex items-center gap-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">group</span>
+<span class="text-label font-label">Users</span>
+</button>
+</div>
+<!-- Content Panel -->
+<div class="col-span-12 lg:col-span-9 space-y-gap-md">
+<!-- Theme & Language -->
+<section class="glass-panel p-card-padding rounded-xl">
+<h3 class="text-subheading font-subheading mb-4 flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary">visibility</span>
+                                Appearance &amp; Localization
+                            </h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gap-md">
+<div class="space-y-sm">
+<label class="text-label font-label text-on-surface-variant">UI Theme</label>
+<div class="flex gap-md">
+<div class="flex-1 cursor-pointer group">
+<div class="aspect-[4/3] rounded-lg border-2 border-primary bg-surface-container-highest overflow-hidden p-2 relative">
+<div class="w-full h-2 bg-primary/20 rounded-full mb-1"></div>
+<div class="grid grid-cols-2 gap-1">
+<div class="h-8 bg-surface-container-low rounded"></div>
+<div class="h-8 bg-surface-container-low rounded"></div>
+</div>
+<div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-background/40 transition-opacity">
+<span class="material-symbols-outlined text-primary">check_circle</span>
+</div>
+</div>
+<p class="text-caption font-caption mt-2 text-center text-primary">Dark Instrumentation</p>
+</div>
+<div class="flex-1 cursor-pointer group">
+<div class="aspect-[4/3] rounded-lg border border-outline-variant bg-slate-50 overflow-hidden p-2">
+<div class="w-full h-2 bg-slate-200 rounded-full mb-1"></div>
+<div class="grid grid-cols-2 gap-1">
+<div class="h-8 bg-slate-200 rounded"></div>
+<div class="h-8 bg-slate-200 rounded"></div>
+</div>
+</div>
+<p class="text-caption font-caption mt-2 text-center text-on-surface-variant">Medical Light</p>
+</div>
+</div>
+</div>
+<div class="space-y-sm">
+<label class="text-label font-label text-on-surface-variant">System Language</label>
+<div class="flex flex-col gap-2">
+<button class="flex items-center justify-between p-3 rounded-lg bg-surface-container-high border border-outline-variant hover:border-primary transition-all">
+<div class="flex items-center gap-md">
+<img alt="English" class="w-6 h-4 object-cover rounded-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_vZylJYqDl5-JOP6NOMnYf7o1CiOUYZdGGFGm1V9vwuuNBiu00QJ_zCnsVKxPS8hj1oGJY_p46K9A3d6zrUmd_yfiWFyYBdOlNCZIfgCV75FKK21Xth27qGOry_-GMD3Zh7rbLiaV4BEQu74U1shwrFJTfWX3K4_d3ZaArb7t47FU3nOOaWXqRmOirNwWFxnjnsAY2-AwOTvUX4VNXsqIPnvYKwZGwCqZbmkhK7z5KaL5_nWlqFog-g"/>
+<span class="text-body font-body">English (United States)</span>
+</div>
+<span class="material-symbols-outlined text-primary">radio_button_checked</span>
+</button>
+<button class="flex items-center justify-between p-3 rounded-lg border border-outline-variant hover:border-primary transition-all">
+<div class="flex items-center gap-md">
+<img alt="Arabic" class="w-6 h-4 object-cover rounded-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBpWgqmu3IVB9n2eIeZoRO-Bhw5JIVxlOTOhDC9Xgev5Lx7PlC3PF6dG37o-TJq9vb8bYd-QoyVLIN2Q__YmiXhRx7tBKxanRajde0gV5UtKBgC85hNtLfc66-5HANOuxdbGBjuQExa9MLZHpm3QQvcjj1Zm0CYmLkXbn03O3hDJNEisxtpVjARuwAgIC3oHOV-7pNKEnRUGJ8mykLwsSGRsM2qt1xan5SGitqgvdgY6Ml4YC8AxBFgrA"/>
+<span class="text-body font-body">العربية (Saudi Arabia)</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">radio_button_unchecked</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Camera Configuration -->
+<section class="glass-panel p-card-padding rounded-xl">
+<h3 class="text-subheading font-subheading mb-4 flex items-center gap-sm">
+<span class="material-symbols-outlined text-secondary">videocam</span>
+                                Optical Hardware Configuration
+                            </h3>
+<div class="space-y-gap-md">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gap-md">
+<div class="space-y-sm">
+<div class="flex justify-between items-center">
+<label class="text-label font-label text-on-surface-variant">Target Resolution</label>
+<span class="text-caption font-caption bg-secondary-container px-2 py-0.5 rounded text-on-secondary-container">1080p @ 120Hz</span>
+</div>
+<select class="w-full bg-surface-container-high border-outline-variant rounded-lg text-body font-body focus:ring-secondary focus:border-secondary">
+<option>4K Ultra (2160p)</option>
+<option selected="">FHD High Speed (1080p)</option>
+<option>HD Performance (720p)</option>
+<option>Calibration Mode (VGA)</option>
+</select>
+</div>
+<div class="space-y-sm">
+<div class="flex justify-between items-center">
+<label class="text-label font-label text-on-surface-variant">Exposure Time (ms)</label>
+<span class="text-caption font-caption text-secondary">2.4ms</span>
+</div>
+<input class="accent-secondary" max="10" min="0.1" step="0.1" type="range" value="2.4"/>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gap-md">
+<div class="space-y-sm">
+<div class="flex justify-between items-center">
+<label class="text-label font-label text-on-surface-variant">Analog Gain</label>
+<span class="text-caption font-caption">12dB</span>
+</div>
+<input class="accent-secondary" max="48" min="0" type="range" value="12"/>
+</div>
+<div class="space-y-sm">
+<div class="flex justify-between items-center">
+<label class="text-label font-label text-on-surface-variant">Gamma Correction</label>
+<span class="text-caption font-caption">1.0</span>
+</div>
+<input class="accent-secondary" max="2" min="0" step="0.1" type="range" value="1.0"/>
+</div>
+<div class="space-y-sm">
+<div class="flex justify-between items-center">
+<label class="text-label font-label text-on-surface-variant">Black Level</label>
+<span class="text-caption font-caption">4</span>
+</div>
+<input class="accent-secondary" max="255" min="0" type="range" value="4"/>
+</div>
+</div>
+</div>
+</section>
+<!-- Python Server -->
+<section class="glass-panel p-card-padding rounded-xl">
+<div class="flex justify-between items-start mb-4">
+<h3 class="text-subheading font-subheading flex items-center gap-sm">
+<span class="material-symbols-outlined text-tertiary">memory</span>
+                                    Computation Backend (Python)
+                                </h3>
+<div class="flex items-center gap-xs">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+<span class="text-caption font-caption text-secondary">Active</span>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gap-md items-end">
+<div class="space-y-sm">
+<label class="text-label font-label text-on-surface-variant">Server Host IP</label>
+<input class="w-full bg-surface-container-high border-outline-variant rounded-lg text-body font-body px-4 py-2 focus:ring-tertiary focus:border-tertiary" type="text" value="127.0.0.1"/>
+</div>
+<div class="space-y-sm">
+<label class="text-label font-label text-on-surface-variant">Port</label>
+<input class="w-full bg-surface-container-high border-outline-variant rounded-lg text-body font-body px-4 py-2 focus:ring-tertiary focus:border-tertiary" type="text" value="8888"/>
+</div>
+<button class="h-10 bg-surface-container-high border border-outline-variant text-label font-label rounded-lg hover:bg-surface-container-highest flex items-center justify-center gap-xs transition-colors">
+<span class="material-symbols-outlined text-[18px]">bolt</span>
+                                    Test Connection
+                                </button>
+</div>
+</section>
+<!-- User Management -->
+<section class="glass-panel p-card-padding rounded-xl">
+<div class="flex justify-between items-center mb-4">
+<h3 class="text-subheading font-subheading flex items-center gap-sm">
+<span class="material-symbols-outlined text-on-surface">lock_person</span>
+                                    Access Control &amp; Users
+                                </h3>
+<button class="text-primary text-label font-label flex items-center gap-xs hover:underline">
+<span class="material-symbols-outlined text-[16px]">add</span>
+                                    Provision New User
+                                </button>
+</div>
+<div class="overflow-x-auto rounded-lg border border-outline-variant">
+<table class="w-full text-left text-body font-body border-collapse">
+<thead>
+<tr class="bg-surface-container-high border-b border-outline-variant">
+<th class="px-4 py-3 font-semibold text-on-surface-variant">Identity</th>
+<th class="px-4 py-3 font-semibold text-on-surface-variant">Role</th>
+<th class="px-4 py-3 font-semibold text-on-surface-variant">Last Access</th>
+<th class="px-4 py-3 font-semibold text-on-surface-variant">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/30">
+<tr class="hover:bg-surface-container-high transition-colors">
+<td class="px-4 py-3">
+<div class="flex items-center gap-sm">
+<div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center text-xs">JD</div>
+<div>
+<div class="font-bold">John Doe</div>
+<div class="text-caption text-on-surface-variant">j.doe@kinematix.pro</div>
+</div>
+</div>
+</td>
+<td class="px-4 py-3">
+<span class="bg-primary/10 text-primary px-2 py-0.5 rounded-full text-caption border border-primary/20">System Administrator</span>
+</td>
+<td class="px-4 py-3 text-on-surface-variant">Active Now</td>
+<td class="px-4 py-3">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">edit</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors">
+<td class="px-4 py-3">
+<div class="flex items-center gap-sm">
+<div class="w-8 h-8 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center text-xs">SA</div>
+<div>
+<div class="font-bold">Sarah Al-Mansour</div>
+<div class="text-caption text-on-surface-variant">s.mansour@kinematix.pro</div>
+</div>
+</div>
+</td>
+<td class="px-4 py-3">
+<span class="bg-secondary/10 text-secondary px-2 py-0.5 rounded-full text-caption border border-secondary/20">Lead Clinician</span>
+</td>
+<td class="px-4 py-3 text-on-surface-variant">2 hours ago</td>
+<td class="px-4 py-3">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors">edit</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer / Status Bar -->
+<footer class="fixed bottom-0 w-full flex justify-between px-container-padding items-center z-50 h-8 bg-surface-container-lowest border-t border-outline-variant text-secondary text-caption font-caption">
+<div class="flex items-center gap-lg">
+<span class="flex items-center gap-xs">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    FPS: 120
+                </span>
+<span class="text-on-surface-variant opacity-50">|</span>
+<span class="flex items-center gap-xs">
+                    Memory: 4.2GB
+                </span>
+<span class="text-on-surface-variant opacity-50">|</span>
+<span class="flex items-center gap-xs">
+                    Camera: Connected
+                </span>
+<span class="text-on-surface-variant opacity-50">|</span>
+<span class="flex items-center gap-xs">
+                    Server: Online
+                </span>
+</div>
+<div class="flex items-center gap-lg">
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">System Logs</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors" href="#">Network Diagnostics</a>
+<div class="flex items-center gap-xs ml-4">
+<span class="material-symbols-outlined text-[14px]">language</span>
+<span>English (US)</span>
+</div>
+</div>
+</footer>
+</div>
+<!-- Interaction Script -->
+<script>
+        // Simple Micro-interaction for Toggles and Sliders
+        document.querySelectorAll('input[type="range"]').forEach(slider => {
+            slider.addEventListener('input', (e) => {
+                const badge = e.target.parentElement.querySelector('.text-caption');
+                if (badge) {
+                    const unit = badge.innerText.includes('ms') ? 'ms' : (badge.innerText.includes('dB') ? 'dB' : '');
+                    badge.innerText = e.target.value + unit;
+                }
+            });
+        });
+
+        // Theme switching simulation (only visual feedback for this UI prototype)
+        const themeCards = document.querySelectorAll('.aspect-\\[4\\/3\\]');
+        themeCards.forEach(card => {
+            card.addEventListener('click', () => {
+                themeCards.forEach(c => c.classList.remove('border-primary'));
+                themeCards.forEach(c => c.classList.add('border-outline-variant'));
+                card.classList.remove('border-outline-variant');
+                card.classList.add('border-primary');
+            });
+        });
+    </script>
+</body></html>

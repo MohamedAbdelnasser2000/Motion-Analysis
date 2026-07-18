@@ -17,7 +17,7 @@ public class AdvancedTimelineControl : UserControl
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public int OutPoint { get; set; } = 100;
 
-    public event EventHandler<int> FrameChanged;
+    public event EventHandler<int>? FrameChanged;
 
     public AdvancedTimelineControl()
     {

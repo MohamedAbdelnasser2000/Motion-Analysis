@@ -3,6 +3,7 @@ using SportMotionAnalysis.Core.Enums;
 using SportMotionAnalysis.Core.Models;
 using SportMotionAnalysis.Data.Repositories;
 using SportMotionAnalysis.Reports;
+using System.Text.Json;
 
 namespace SportMotionAnalysis.Core.Services;
 
@@ -41,6 +42,18 @@ public class ExcelExportService
 
         // ورقة 3: ملخص إحصائي
         BuildSummarySheet(wb, angles, session);
+
+        // ورقة 4: مراحل الحركة
+        if (session.MovementPhases.Any())
+            BuildPhasesSheet(wb, session.MovementPhases.ToList());
+
+        // ورقة 5: التماثل
+        if (session.SymmetryResult != null)
+            BuildSymmetrySheet(wb, session.SymmetryResult);
+
+        // ورقة 6: مركز الثقل
+        if (session.CenterOfMassData.Any())
+            BuildCoMSheet(wb, session.CenterOfMassData.ToList());
 
         Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
         wb.SaveAs(outputPath);
@@ -232,4 +245,115 @@ public class ExcelExportService
         JointName.AnkleRight    => "الكاحل الأيمن",
         _                       => j.ToString()
     };
+
+    // ════════════════════════════════════════════════════════
+    // ورقة مراحل الحركة
+    // ════════════════════════════════════════════════════════
+    private void BuildPhasesSheet(XLWorkbook wb, List<MovementPhase> phases)
+    {
+        var ws = wb.Worksheets.Add("مراحل الحركة");
+        ws.RightToLeft = true;
+
+        ws.Cell(1, 1).Value = "مراحل الحركة (Phases)";
+        ws.Range(1, 1, 1, 4).Merge();
+        StyleTitle(ws.Cell(1, 1));
+
+        string[] headers = { "المرحلة", "بداية (ث)", "نهاية (ث)", "مدة (ث)" };
+        for (int i = 0; i < headers.Length; i++)
+        {
+            var cell = ws.Cell(2, i + 1);
+            cell.Value = headers[i];
+            StyleHeader(cell);
+        }
+
+        for (int i = 0; i < phases.Count; i++)
+        {
+            var p = phases[i];
+            int row = i + 3;
+            ws.Cell(row, 1).Value = string.IsNullOrEmpty(p.PhaseNameAr) ? p.PhaseName : p.PhaseNameAr;
+            ws.Cell(row, 2).Value = Math.Round(p.StartTime, 2);
+            ws.Cell(row, 3).Value = Math.Round(p.EndTime, 2);
+            ws.Cell(row, 4).Value = Math.Round(p.Duration, 2);
+
+            if (row % 2 == 0)
+                ws.Range(row, 1, row, 4).Style.Fill.BackgroundColor = XLColor.FromHtml("#F5F3FF");
+        }
+        ws.Columns().AdjustToContents();
+    }
+
+    // ════════════════════════════════════════════════════════
+    // ورقة تحليل التماثل
+    // ════════════════════════════════════════════════════════
+    private void BuildSymmetrySheet(XLWorkbook wb, SymmetryResult symmetry)
+    {
+        var ws = wb.Worksheets.Add("التمــاثل");
+        ws.RightToLeft = true;
+
+        ws.Cell(1, 1).Value = "تحليل التماثل (Symmetry)";
+        ws.Range(1, 1, 1, 2).Merge();
+        StyleTitle(ws.Cell(1, 1));
+
+        ws.Cell(2, 1).Value = "النسبة الكلية (%)";
+        ws.Cell(2, 2).Value = Math.Round(symmetry.OverallScore, 1);
+        StyleLabel(ws.Cell(2, 1));
+
+        ws.Cell(3, 1).Value = "التقييم";
+        ws.Cell(3, 2).Value = symmetry.Rating;
+        StyleLabel(ws.Cell(3, 1));
+
+        try
+        {
+            if (!string.IsNullOrEmpty(symmetry.AlertsJson) && symmetry.AlertsJson != "[]")
+            {
+                var alerts = JsonSerializer.Deserialize<List<string>>(symmetry.AlertsJson);
+                if (alerts != null && alerts.Count > 0)
+                {
+                    ws.Cell(4, 1).Value = "تحذيرات / ملاحظات";
+                    StyleLabel(ws.Cell(4, 1));
+                    for (int i = 0; i < alerts.Count; i++)
+                    {
+                        ws.Cell(i + 4, 2).Value = alerts[i];
+                    }
+                }
+            }
+        }
+        catch { }
+
+        ws.Columns().AdjustToContents();
+    }
+
+    // ════════════════════════════════════════════════════════
+    // ورقة مركز الثقل
+    // ════════════════════════════════════════════════════════
+    private void BuildCoMSheet(XLWorkbook wb, List<CenterOfMassData> comData)
+    {
+        var ws = wb.Worksheets.Add("مركز الثقل");
+        ws.RightToLeft = true;
+
+        ws.Cell(1, 1).Value = "مركز الثقل (CoM)";
+        ws.Range(1, 1, 1, 4).Merge();
+        StyleTitle(ws.Cell(1, 1));
+
+        string[] headers = { "الوقت (ث)", "المحور الأفقي (X)", "المحور الرأسي (Y)", "المحور العمقي (Z)" };
+        for (int i = 0; i < headers.Length; i++)
+        {
+            var cell = ws.Cell(2, i + 1);
+            cell.Value = headers[i];
+            StyleHeader(cell);
+        }
+
+        for (int i = 0; i < comData.Count; i++)
+        {
+            var c = comData[i];
+            int row = i + 3;
+            ws.Cell(row, 1).Value = Math.Round(c.Timestamp, 3);
+            ws.Cell(row, 2).Value = Math.Round(c.X, 3);
+            ws.Cell(row, 3).Value = Math.Round(c.Y, 3);
+            ws.Cell(row, 4).Value = Math.Round(c.Z, 3);
+
+            if (row % 2 == 0)
+                ws.Range(row, 1, row, 4).Style.Fill.BackgroundColor = XLColor.FromHtml("#F5F3FF");
+        }
+        ws.Columns().AdjustToContents();
+    }
 }

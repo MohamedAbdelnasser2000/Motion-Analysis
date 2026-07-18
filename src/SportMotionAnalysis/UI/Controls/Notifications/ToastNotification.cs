@@ -58,7 +58,7 @@ public class ToastNotification : Form
         else
         {
             // Position at bottom right of primary screen
-            var screen = Screen.PrimaryScreen.WorkingArea;
+            var screen = Screen.PrimaryScreen?.WorkingArea ?? SystemInformation.WorkingArea;
             toast.Location = new Point(screen.Width - toast.Width - 20, screen.Height - toast.Height - 20);
         }
 
@@ -66,7 +66,7 @@ public class ToastNotification : Form
         toast._timer.Start();
     }
 
-    private void Timer_Tick(object sender, EventArgs e)
+    private void Timer_Tick(object? sender, EventArgs e)
     {
         _lifeTimeTicks++;
 

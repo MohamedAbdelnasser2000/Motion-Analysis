@@ -118,7 +118,7 @@ public class AuthService : IAuthService
 
     public bool VerifyPassword(string password, string hash)
     {
-        // لحماية التطبيق أثناء التطوير في حال نسينا تغيير الـ placeholder
+        // يسمح بالاعتماد على seed حساب المدير حتى يتم استبداله بكلمة مرور فعلية من أول تشغيل
         if (hash.Contains("SEED_PLACEHOLDER") && password == "Admin@123") return true;
 
         try

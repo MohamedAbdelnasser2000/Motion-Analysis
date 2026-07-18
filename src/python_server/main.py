@@ -8,12 +8,25 @@ from pydantic import BaseModel
 from typing import Dict, Any, Optional
 import uvicorn
 import logging
+import mediapipe as mp
 
 from pose_detector import PoseDetector
 from angle_calculator import calculate_all_angles
 from scoring_engine import scoring_engine
 from session_manager import session_manager
 from config import config
+import time
+
+from kinematics_calculator import KinematicsCalculator
+from center_of_mass import CenterOfMassCalculator
+from phase_detector import PhaseDetector
+from symmetry_analyzer import SymmetryAnalyzer
+
+# Instances
+kinematics = KinematicsCalculator()
+com_calculator = CenterOfMassCalculator(total_mass_kg=70.0)
+phase_detector = PhaseDetector()
+symmetry_analyzer = SymmetryAnalyzer()
 
 # ────────────────────────────────────────────────────────────
 # Logging
@@ -89,6 +102,12 @@ class AnalysisResult(BaseModel):
     angles: dict[str, float]
     score: float
     frame_stats: Optional[dict] = None
+    velocities: Optional[dict] = None
+    accelerations: Optional[dict] = None
+    trajectories: Optional[dict] = None
+    center_of_mass: Optional[dict] = None
+    phases: Optional[list] = None
+    symmetry: Optional[dict] = None
 
 # ────────────────────────────────────────────────────────────
 # Endpoints
@@ -100,6 +119,14 @@ def health_check():
         "status": "ok",
         "active_sessions": session_manager.count_active_sessions(),
         "model_complexity": config.model_complexity,
+    }
+
+@app.get("/version")
+def version():
+    """إرجاع معلومات الإصدار للعميل"""
+    return {
+        "app_version": app.version,
+        "mediapipe_version": mp.__version__,
     }
 
 @app.post("/session/start")
@@ -128,7 +155,13 @@ async def analyze_frame(
     """
     تحليل إطار واحد. إذا تم تمرير session_id سيتم حساب السرعة والدرجة التراكمية.
     """
+    if file.content_type not in ["image/jpeg", "image/png"]:
+        raise HTTPException(status_code=400, detail="Invalid image format. Only JPEG and PNG are supported.")
+
     contents = await file.read()
+    MAX_IMAGE_SIZE = 2 * 1024 * 1024  # 2 MB
+    if len(contents) > MAX_IMAGE_SIZE:
+        raise HTTPException(status_code=413, detail="Image size exceeds 2 MB limit.")
     landmarks = detector.process_frame(contents)
 
     if not landmarks:
@@ -148,11 +181,24 @@ async def analyze_frame(
         # حساب درجة لحظية بدون جلسة
         score = scoring_engine.calculate_frame_score(angles, {})
 
+    # Calculate new metrics
+    timestamp = time.time()
+    kinematics_data = kinematics.update(angles, landmarks, timestamp)
+    com = com_calculator.calculate(landmarks)
+    phase_detector.add_frame(com, angles, timestamp)
+    symmetry = symmetry_analyzer.analyze(angles)
+
     return AnalysisResult(
         landmarks=landmarks,
         angles=angles,
         score=score,
-        frame_stats=frame_stats
+        frame_stats=frame_stats,
+        velocities=kinematics_data['velocities'],
+        accelerations=kinematics_data['accelerations'],
+        trajectories=kinematics_data['trajectories'],
+        center_of_mass=com,
+        phases=phase_detector.detect_jump_phases(),
+        symmetry=symmetry
     )
 
 # ────────────────────────────────────────────────────────────

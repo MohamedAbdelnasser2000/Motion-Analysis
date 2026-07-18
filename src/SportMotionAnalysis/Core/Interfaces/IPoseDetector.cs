@@ -43,7 +43,13 @@ public record PoseResult(
     Dictionary<string, float> JointAngles,
     float Score,
     Dictionary<string, JointFrameStat>? FrameStats,
-    float ProcessingTimeMs
+    float ProcessingTimeMs,
+    Dictionary<string, float>? Velocities = null,
+    Dictionary<string, float>? Accelerations = null,
+    Dictionary<int, List<TrajectoryPointDto>>? Trajectories = null,
+    CenterOfMassDto? CenterOfMass = null,
+    List<PhaseDto>? Phases = null,
+    SymmetryDto? Symmetry = null
 );
 
 /// <summary>
@@ -75,4 +81,35 @@ public record PoseLandmark(
     float Y,
     float Z,
     float Visibility
+);
+
+public record TrajectoryPointDto(
+    float X,
+    float Y,
+    float Z,
+    float Timestamp
+);
+
+public record CenterOfMassDto(
+    float X,
+    float Y,
+    float Z,
+    float Mass
+);
+
+public record PhaseDto(
+    string Name,
+    string NameAr,
+    float StartTime,
+    float EndTime,
+    float Duration,
+    string Description
+);
+
+public record SymmetryDto(
+    Dictionary<string, float> SymmetryScores,
+    Dictionary<string, float> Differences,
+    float Overall,
+    List<string> Alerts,
+    string Rating
 );

@@ -4,34 +4,35 @@ using SportMotionAnalysis.Core.Models;
 using SportMotionAnalysis.Core.Services;
 using SportMotionAnalysis.Data.Repositories;
 using SportMotionAnalysis.UI.Themes;
+using SportMotionAnalysis.UI.Controls;
 
 namespace SportMotionAnalysis.Forms;
 
 /// <summary>
 /// نافذة إنشاء وإدارة التقارير (PDF + Excel)
 /// </summary>
-[DesignerCategory("Code")]
+
 public partial class ReportsForm : Form
 {
-    private readonly ReportBuilderService _builder;
-    private readonly PdfReportService     _pdfService;
-    private readonly ExcelExportService   _excelService;
-    private readonly SessionRepository    _sessionRepo;
-    private readonly AthleteRepository    _athleteRepo;
+    private readonly ReportBuilderService? _builder;
+    private readonly PdfReportService?    _pdfService;
+    private readonly ExcelExportService?  _excelService;
+    private readonly SessionRepository?   _sessionRepo;
+    private readonly AthleteRepository?   _athleteRepo;
 
     // ── عناصر الواجهة ──────────────────────────────
-    private ComboBox    _cmbReportType   = null!;
-    private ComboBox    _cmbAthlete      = null!;
-    private ComboBox    _cmbSession      = null!;
-    private NumericUpDown _nudSessionCount = null!;
-    private Label       _lblSessionCount = null!;
-    private Label       _lblSession      = null!;
-    private Button      _btnGenerate     = null!;
-    private Button      _btnOpenFolder   = null!;
-    private ProgressBar _progressBar     = null!;
-    private Label       _lblStatus       = null!;
-    private Panel       _panelPreview    = null!;
-    private PictureBox  _picPreview      = null!;
+    private ComboBox?   _cmbReportType;
+    private ComboBox?   _cmbAthlete;
+    private ComboBox?   _cmbSession;
+    private NumericUpDown? _nudSessionCount;
+    private Label?      _lblSessionCount;
+    private Label?      _lblSession;
+    private Button?     _btnGenerate;
+    private Button?     _btnOpenFolder;
+    private ProgressBar? _progressBar;
+    private Label?      _lblStatus;
+    private Panel?      _panelPreview;
+    private PictureBox? _picPreview;
 
     private List<Session> _sessions = new();
     private List<object>  _athletes = new();
@@ -64,153 +65,159 @@ public partial class ReportsForm : Form
     // ════════════════════════════════════════════════════════
     private void SetupUI()
     {
-        Text            = "إنشاء التقارير";
-        Size            = new Size(900, 620);
+        Text            = "Reports — KINEMATIX PRO";
+        Size            = new Size(1100, 700);
         MinimumSize     = new Size(800, 560);
         BackColor       = AppTheme.Background;
-        RightToLeft     = RightToLeft.Yes;
+        RightToLeft     = RightToLeft.No; // Enforce LTR
         StartPosition   = FormStartPosition.CenterParent;
 
-        // ── الشريط العلوي ──────────────────────────
+        // ── Header ──────────────────────────
         var header = new Panel
         {
             Dock      = DockStyle.Top,
-            Height    = 60,
-            BackColor = AppTheme.Primary
+            Height    = 70,
+            BackColor = AppTheme.Background,
+            Padding   = new Padding(20)
         };
         var lblTitle = new Label
         {
-            Text      = "📊  نظام التقارير",
-            ForeColor = Color.White,
-            Font      = new Font("Arial", 16, FontStyle.Bold),
+            Text      = "REPORT GENERATION",
+            ForeColor = AppTheme.OnSurface,
+            Font      = AppTheme.FontHeadline(),
             Dock      = DockStyle.Fill,
-            TextAlign = ContentAlignment.MiddleCenter
+            TextAlign = ContentAlignment.MiddleLeft
         };
         header.Controls.Add(lblTitle);
 
-        // ── اللوحة اليسرى (الإعدادات) ─────────────
-        var panelSettings = new Panel
+        // ── Settings (Left Panel) ─────────────
+        var panelSettings = new GlassCardPanel
         {
-            Dock      = DockStyle.Right,
-            Width     = 300,
-            BackColor = Color.FromArgb(25, 25, 45),
-            Padding   = new Padding(14)
+            Dock      = DockStyle.Left,
+            Width     = 360,
+            Margin    = new Padding(16),
+            Padding   = new Padding(20)
         };
 
-        int y = 14;
+        int y = 20;
+        int elementWidth = 320;
 
-        // نوع التقرير
-        AddLabel(panelSettings, "نوع التقرير:", ref y);
+        // Report Type
+        AddLabel(panelSettings, "Report Type:", ref y);
         _cmbReportType = AddCombo(panelSettings, ref y, new[]
         {
-            "تقرير جلسة واحدة (PDF)",
-            "تقرير مقارنة الأداء (PDF)",
-            "تقرير التقدم (PDF)",
-            "تصدير Excel للجلسة"
-        });
+            "Single Session Report (PDF)",
+            "Performance Comparison (PDF)",
+            "Progress Report (PDF)",
+            "Session Export (Excel)"
+        }, elementWidth);
         _cmbReportType.SelectedIndex = 0;
         _cmbReportType.SelectedIndexChanged += OnReportTypeChanged;
 
-        // الرياضي
-        AddLabel(panelSettings, "الرياضي:", ref y);
-        _cmbAthlete = AddCombo(panelSettings, ref y, Array.Empty<string>());
+        y += 10;
+        // Athlete
+        AddLabel(panelSettings, "Athlete:", ref y);
+        _cmbAthlete = AddCombo(panelSettings, ref y, Array.Empty<string>(), elementWidth);
         _cmbAthlete.SelectedIndexChanged += async (s, e) => await LoadSessionsAsync();
 
-        // الجلسة
-        _lblSession = AddLabel(panelSettings, "الجلسة:", ref y);
-        _cmbSession = AddCombo(panelSettings, ref y, Array.Empty<string>());
+        y += 10;
+        // Session
+        _lblSession = AddLabel(panelSettings, "Session:", ref y);
+        _cmbSession = AddCombo(panelSettings, ref y, Array.Empty<string>(), elementWidth);
 
-        // عدد الجلسات (للتقرير التقدمي)
-        _lblSessionCount = AddLabel(panelSettings, "عدد الجلسات:", ref y);
+        y += 10;
+        // Session Count (for Progress Report)
+        _lblSessionCount = AddLabel(panelSettings, "Number of Sessions:", ref y);
         _nudSessionCount = new NumericUpDown
         {
-            Location  = new Point(14, y),
-            Width     = 272,
+            Location  = new Point(20, y),
+            Width     = elementWidth,
             Minimum   = 2,
             Maximum   = 50,
             Value     = 10,
-            BackColor = Color.FromArgb(35, 35, 60),
-            ForeColor = AppTheme.TextPrimary,
-            Font      = new Font("Arial", 11),
-            Visible   = false
+            BackColor = AppTheme.SurfaceContainerHighest,
+            ForeColor = AppTheme.OnSurface,
+            Font      = AppTheme.GetFont(10f),
+            Visible   = false,
+            BorderStyle = BorderStyle.FixedSingle
         };
         panelSettings.Controls.Add(_nudSessionCount);
         y += 40;
 
-        y += 10;
-        // زر إنشاء
+        y += 20;
+        // Generate Button
         _btnGenerate = new Button
         {
-            Location  = new Point(14, y),
-            Width     = 272,
-            Height    = 44,
-            Text      = "⚡  إنشاء التقرير",
-            BackColor = AppTheme.Primary,
-            ForeColor = Color.White,
-            Font      = new Font("Arial", 12, FontStyle.Bold),
+            Location  = new Point(20, y),
+            Width     = elementWidth,
+            Height    = 48,
+            Text      = "Generate Report",
+            BackColor = AppTheme.PrimaryContainer,
+            ForeColor = AppTheme.OnPrimary,
+            Font      = AppTheme.FontBold(),
             FlatStyle = FlatStyle.Flat,
             Cursor    = Cursors.Hand
         };
         _btnGenerate.FlatAppearance.BorderSize = 0;
         _btnGenerate.Click += OnGenerateClick;
         panelSettings.Controls.Add(_btnGenerate);
-        y += 54;
+        y += 60;
 
-        // زر فتح المجلد
+        // Open Folder Button
         _btnOpenFolder = new Button
         {
-            Location  = new Point(14, y),
-            Width     = 272,
-            Height    = 36,
-            Text      = "📁  فتح مجلد التقارير",
-            BackColor = Color.FromArgb(40, 40, 65),
-            ForeColor = AppTheme.TextSecondary,
-            Font      = new Font("Arial", 10),
+            Location  = new Point(20, y),
+            Width     = elementWidth,
+            Height    = 40,
+            Text      = "Open Reports Folder",
+            BackColor = AppTheme.SurfaceContainerHighest,
+            ForeColor = AppTheme.OnSurface,
+            Font      = AppTheme.GetFont(10f),
             FlatStyle = FlatStyle.Flat,
             Cursor    = Cursors.Hand
         };
-        _btnOpenFolder.FlatAppearance.BorderColor = AppTheme.Border;
+        _btnOpenFolder.FlatAppearance.BorderSize = 0;
         _btnOpenFolder.Click += (s, e) => OpenReportsFolder();
         panelSettings.Controls.Add(_btnOpenFolder);
-        y += 46;
+        y += 60;
 
-        // شريط التقدم
+        // Progress Bar
         _progressBar = new ProgressBar
         {
-            Location = new Point(14, y),
-            Width    = 272,
+            Location = new Point(20, y),
+            Width    = elementWidth,
             Height   = 8,
             Style    = ProgressBarStyle.Marquee,
             Visible  = false
         };
         panelSettings.Controls.Add(_progressBar);
 
-        // حالة
+        // Status Label
         _lblStatus = new Label
         {
-            Location  = new Point(14, y + 14),
-            Width     = 272,
+            Location  = new Point(20, y + 16),
+            Width     = elementWidth,
             Height    = 50,
-            Text      = "اختر نوع التقرير وابدأ",
-            ForeColor = AppTheme.TextSecondary,
-            Font      = new Font("Arial", 9),
-            TextAlign = ContentAlignment.TopRight
+            Text      = "Select report type and begin",
+            ForeColor = AppTheme.OnSurfaceVariant,
+            Font      = AppTheme.FontSmall(),
+            TextAlign = ContentAlignment.TopLeft
         };
         panelSettings.Controls.Add(_lblStatus);
 
-        // ── منطقة المعاينة (اليمين) ────────────────
-        _panelPreview = new Panel
+        // ── Preview Area (Right Panel/Fill) ────────────────
+        _panelPreview = new GlassCardPanel
         {
             Dock      = DockStyle.Fill,
-            BackColor = Color.FromArgb(15, 15, 30),
-            Padding   = new Padding(20)
+            Padding   = new Padding(20),
+            Margin    = new Padding(16)
         };
 
         var lblPreviewHint = new Label
         {
-            Text      = "سيظهر هنا ملخص التقرير بعد الإنشاء",
-            ForeColor = Color.FromArgb(80, 80, 120),
-            Font      = new Font("Arial", 13),
+            Text      = "Preview will appear here after generation",
+            ForeColor = AppTheme.OnSurfaceVariant,
+            Font      = AppTheme.FontHeadline(),
             Dock      = DockStyle.Fill,
             TextAlign = ContentAlignment.MiddleCenter
         };
@@ -226,9 +233,48 @@ public partial class ReportsForm : Form
         _panelPreview.Controls.Add(_picPreview);
         _panelPreview.Controls.Add(lblPreviewHint);
 
+        var pnlMain = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16) };
+        pnlMain.Controls.Add(_panelPreview);
+        pnlMain.Controls.Add(new Panel { Dock = DockStyle.Left, Width = 16 }); // Spacer
+        pnlMain.Controls.Add(panelSettings);
+
+        Controls.Add(pnlMain);
         Controls.Add(header);
-        Controls.Add(panelSettings);
-        Controls.Add(_panelPreview);
+    }
+
+    private Label AddLabel(Control parent, string text, ref int y)
+    {
+        var lbl = new Label
+        {
+            Text = text,
+            Location = new Point(20, y),
+            AutoSize = true,
+            ForeColor = AppTheme.OnSurfaceVariant,
+            Font = AppTheme.FontSmall()
+        };
+        parent.Controls.Add(lbl);
+        y += 24;
+        return lbl;
+    }
+
+    private ComboBox AddCombo(Control parent, ref int y, object[] items, int width = 272)
+    {
+        var cmb = new ComboBox
+        {
+            Location = new Point(20, y),
+            Width = width,
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            BackColor = AppTheme.SurfaceContainerHighest,
+            ForeColor = AppTheme.OnSurface,
+            Font = AppTheme.GetFont(10f)
+        };
+        if (items != null)
+        {
+            cmb.Items.AddRange(items);
+        }
+        parent.Controls.Add(cmb);
+        y += 40;
+        return cmb;
     }
 
     // ════════════════════════════════════════════════════════

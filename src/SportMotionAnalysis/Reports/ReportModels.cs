@@ -28,6 +28,11 @@ public class SessionReportData
 
     // ── رسم بياني (base64 PNG) ─────────────────────
     public string? AngleChartBase64 { get; set; }
+
+    // ── البيانات المتقدمة ───────────────────────────
+    public List<SportMotionAnalysis.Core.Models.MovementPhase> MovementPhases { get; set; } = new();
+    public SportMotionAnalysis.Core.Models.SymmetryResult? SymmetryResult { get; set; }
+    public List<SportMotionAnalysis.Core.Models.CenterOfMassData> CenterOfMassData { get; set; } = new();
 }
 
 public class JointSummary

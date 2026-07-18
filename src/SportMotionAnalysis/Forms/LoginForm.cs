@@ -4,10 +4,10 @@ using SportMotionAnalysis.UI.Themes;
 
 namespace SportMotionAnalysis.Forms;
 
-[DesignerCategory("Code")]
+
 public partial class LoginForm : Form
 {
-    private readonly IAuthService _authService;
+    private readonly IAuthService? _authService;
 
     public LoginForm()
     {
@@ -35,8 +35,14 @@ public partial class LoginForm : Form
         lblTitle.Font = AppTheme.GetFont(16, FontStyle.Bold);
     }
 
-    private async void btnLogin_Click(object sender, EventArgs e)
+    private async void btnLogin_Click(object? sender, EventArgs e)
     {
+        if (_authService is null)
+        {
+            ShowError("تعذر تهيئة خدمة تسجيل الدخول.");
+            return;
+        }
+
         string username = txtUsername.Text.Trim();
         string password = txtPassword.Text;
 

@@ -6,20 +6,20 @@ using SportMotionAnalysis.Core.Interfaces;
 
 namespace SportMotionAnalysis.Forms;
 
-[DesignerCategory("Code")]
+
 public partial class AthleteForm : Form
 {
     private readonly AthleteRepository _athleteRepo;
     private readonly IAuthService _authService;
     private List<Athlete> _athletes = new();
 
-    private DataGridView _dgvAthletes;
-    private TextBox _txtName;
-    private NumericUpDown _numAge;
-    private NumericUpDown _numWeight;
-    private NumericUpDown _numHeight;
-    private Button _btnSave;
-    private Button _btnRefresh;
+    private DataGridView? _dgvAthletes;
+    private TextBox? _txtName;
+    private NumericUpDown? _numAge;
+    private NumericUpDown? _numWeight;
+    private NumericUpDown? _numHeight;
+    private Button? _btnSave;
+    private Button? _btnRefresh;
 
     public AthleteForm(AthleteRepository athleteRepo, IAuthService authService)
     {

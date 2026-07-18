@@ -53,6 +53,9 @@ public class SessionRepository : Repository<Session>
             .Include(s => s.Athlete)
             .Include(s => s.JointAngles.OrderBy(j => j.FrameNumber))
             .Include(s => s.PoseFrames.OrderBy(p => p.FrameNumber))
+            .Include(s => s.MovementPhases.OrderBy(p => p.StartTime))
+            .Include(s => s.SymmetryResult)
+            .Include(s => s.CenterOfMassData.OrderBy(c => c.Timestamp))
             .Include(s => s.Calibration)
             .Include(s => s.Creator)
             .FirstOrDefaultAsync(s => s.Id == sessionId);
